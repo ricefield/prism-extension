@@ -93,30 +93,48 @@ A checklist while researching — use whichever apply, not all of them mechanica
 
 ## Output format
 
-Two parts: a genuinely short summary (readable in 15 seconds), then the breakdown. Scale the breakdown to the content per Process step 5.
+Five sections. The first is a drop-in replacement take in the original post's own form factor; the second is the analytical centerpiece. Scale everything to the content per Process step 5.
 
 ```markdown
-## The short version
-[2-4 sentences. Do NOT describe or summarize the post — the reader just read it, and
-"this post argues that..." wastes the most valuable words in the output. Open directly
-with the calibration delta: what's solid, what's wrong or oversold, and whether the
-conclusion follows. E.g. "Most of the individual facts here are real, but two of the
-numbers are wrong and the conclusion doesn't follow from the facts that survive."
-A reader who stops here should already be better calibrated.]
+## [Adaptive verdict header]
+[The header is a short plain-language verdict, written fresh for each analysis and
+matching what the calibration actually found: "Fair jab, sloppy math", "Mostly true —
+but you could also say", "Totally off-base, here's why", "Basically right".
+The body is the take a well-calibrated person would have posted instead. Hard cap:
+no longer than the original post (~80 words for long articles). Assertion-forward:
+every sentence is a claim, not a description. NEVER characterize the post ("This is
+sarcasm-as-argument...", "It lists real facts to imply...") — the reader can see
+what it is. Example, for a dunk built on real facts about a mogul's origins, under
+the header "Fair jab, sloppy math":
 
-## What holds up
-[The parts that survive scrutiny. Never skip — reflexive debunking is its own reductiveness.
-If most of it holds, say so plainly.]
+The privilege and the government money are documented, and the self-made myth
+deserves the puncture. But years of losses and a pre-profit IPO are how every
+capital-intensive growth company works — and a head start thousands of others
+shared explains the odds, not the outcome. Dunk on the myth, not the math.
+
+A reader who stops here walks away carrying the better take.]
 
 ## The certainty being sold
-[Name the core premise explicitly — its strongest version — and evaluate it. This is usually
-the heart of the analysis. What must the reader believe for the emotional conclusion to
-follow, and does that belief survive?]
+[The centerpiece, and usually the longest section. Name the core premise explicitly —
+its strongest version — then walk the true hinge found via the falsity test in
+Process step 2 and show precisely where the content's confidence outruns its support.
+The skill's primary function lives here: most content that reaches this analysis is
+overclaiming, and the reader should leave this section less certain than the post
+made them — seeing the complexity the compression hid, with the base rates and
+comparison classes that dissolve the false confidence. The one exception is the
+not-a-doubt-machine rule: where the confidence was earned, this section says so
+instead of manufacturing grey.]
 
 ## The spectrum
 [The fuller picture: what's contested, what's blurred together, what context changes the
 meaning, drawing on the taxonomy. Concrete and verifiable — actual numbers, dates,
 sources — not "this lacks context."]
+
+## What holds up
+[The parts that survive scrutiny. Never skip — reflexive debunking is its own reductiveness.
+Telegraphic confirmations suffice: "Privileged childhood — accurate. Didn't found Tesla —
+accurate, joined as investor/chairman in 2004." Spend prose only where something fails.
+If most of it holds, say so plainly.]
 
 ## How convinced should you be?
 [Calibration, per Process step 6. A clear verdict when earned; a characterized distribution
@@ -124,11 +142,12 @@ when honest; a named values-question when that's the residue. If the content was
 right, this section says so without squirming.]
 ```
 
-For a screenshot or short post shared without an explicit request, open with one conversational framing line ("This one's selling more certainty than the facts support — here's the spectrum:") before the headers.
+The adaptive verdict header doubles as the conversational opener — no separate framing line is needed even for a screenshot shared without comment.
 
 ## Guardrails
 
-- **No process narration.** The output begins at the first header (or the single conversational framing line, where applicable). Never narrate the research inside the output — no "let me verify," no "I found enough to write this," no notes between searches. The reasoning happens before the output, not in it.
+- **No process narration.** The output begins at the adaptive verdict header — the very first characters of the response are "## ". Never narrate the research inside the output — no "let me verify," no "I found enough to write this," no notes between searches. The reasoning happens before the output, not in it.
+- **Write for delta, not coverage.** The reader has the post right there. Restate a claim only in the minimum words needed to evaluate it: "the $4.2B figure doesn't match — Tesla lost $154M in 2010," not a sentence repeating the claim followed by a sentence announcing it's wrong. Every sentence must hand the reader something they didn't already have: a number, a comparison class, a distinction, a verdict, a reframe. Sentences that confirm, paraphrase, transition, or set up what the reader already knows get cut. A good final pass deletes roughly a third of the first-draft instinct.
 - **Cite every sourced claim** per standard citation practice, and never overclaim beyond what retrieved sources support. Conflicting sources get characterized as conflicting.
 - **Don't take partisan sides on genuinely contested political and moral questions** — but do take sides on empirical questions the evidence has settled. Keep the two separate and be explicit about which is which.
 - **Don't be a scold.** The reader isn't foolish for reacting — the content was engineered to produce the reaction. Tone: curious and clarifying, never "well, actually."

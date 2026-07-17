@@ -247,6 +247,10 @@ async function startPipeline(tabId, url, match, force) {
         onSearch: (query) => {
           searches.push(query);
           broadcast({ type: 'search', tabId, query });
+        },
+        onReset: () => {
+          markdown = '';
+          broadcast({ type: 'reset', tabId });
         }
       });
 

@@ -35,11 +35,15 @@
   }
 
   function renderMarkdown(md) {
-    // Defensive: the model is instructed to start at "## The short version", but if any
-    // process narration leaks out before the first header, discard it. If no header has
-    // arrived yet (early in the stream, or a nonconforming reply), render as-is.
+    // Defensive: discard leading text before the first header ONLY if it looks like
+    // process narration ("Let me verify...", "I'll analyze..."). A headerless opening
+    // take must survive — stripping it would delete the most valuable content.
     const firstHeader = md.search(/^##\s/m);
-    if (firstHeader > 0) md = md.slice(firstHeader);
+    if (firstHeader > 0) {
+      const pre = md.slice(0, firstHeader);
+      const looksLikeNarration = /\b(let me|I'?ll|I will|I have enough|I found|I'?ve|I need to|searching for|let'?s verify|verify (them|these|this))\b/i.test(pre);
+      if (looksLikeNarration) md = md.slice(firstHeader);
+    }
 
     const lines = md.split('\n');
     const html = [];
@@ -181,6 +185,9 @@
       const el = $('analysis');
       el.classList.add('streaming');
       el.innerHTML = renderMarkdown(streamBuffer);
+    } else if (msg.type === 'reset') {
+      streamBuffer = '';
+      $('analysis').innerHTML = '';
     } else if (msg.type === 'search') {
       const li = document.createElement('li');
       li.textContent = msg.query;

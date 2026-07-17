@@ -99,11 +99,27 @@ export async function runAnalysis(extracted, settings, callbacks = {}) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
-  let fullText = '';
-  // Track block types by index so we know which deltas are visible text
+  // Narration suppression, structural version: the model narrates between search
+  // calls, and the final analysis is the text after the last search. So text is
+  // held in `pending` and only committed once a "## " section header appears;
+  // when a new search begins, uncommitted text is discarded (it was narration),
+  // and a short committed false-start is rolled back via onReset.
+  let fullText = '';          // committed, streamed-to-panel text
+  let pending = '';           // current text segment, not yet committed
+  let analysisStarted = false;
   const blockTypes = {};
   let currentSearchInput = '';
   let currentSearchIndex = -1;
+
+  const commitFromHeader = () => {
+    const idx = pending.search(/^##\s/m);
+    if (idx === -1) return;
+    analysisStarted = true;
+    const text = pending.slice(idx);
+    pending = '';
+    fullText += text;
+    if (onDelta) onDelta(text);
+  };
 
   const handleEvent = (eventData) => {
     let event;
@@ -118,12 +134,25 @@ export async function runAnalysis(extracted, settings, callbacks = {}) {
       if (event.content_block?.type === 'server_tool_use' && event.content_block?.name === 'web_search') {
         currentSearchIndex = event.index;
         currentSearchInput = '';
+        // A search is starting: whatever text preceded it wasn't the final analysis.
+        pending = '';
+        if (analysisStarted && fullText.length < 400) {
+          // Committed a false start (e.g. a stray header followed by more searching) — roll back.
+          fullText = '';
+          analysisStarted = false;
+          if (callbacks.onReset) callbacks.onReset();
+        }
       }
     } else if (event.type === 'content_block_delta') {
       const delta = event.delta || {};
       if (delta.type === 'text_delta' && blockTypes[event.index] === 'text') {
-        fullText += delta.text;
-        if (onDelta) onDelta(delta.text);
+        if (analysisStarted) {
+          fullText += delta.text;
+          if (onDelta) onDelta(delta.text);
+        } else {
+          pending += delta.text;
+          commitFromHeader();
+        }
       } else if (delta.type === 'input_json_delta' && event.index === currentSearchIndex) {
         currentSearchInput += delta.partial_json || '';
       }
@@ -153,6 +182,12 @@ export async function runAnalysis(extracted, settings, callbacks = {}) {
         if (line.startsWith('data: ')) handleEvent(line.slice(6));
       }
     }
+  }
+
+  // Nonconforming reply (no header ever appeared): show what we have rather than nothing.
+  if (!analysisStarted && pending.trim()) {
+    fullText = pending;
+    if (onDelta) onDelta(pending);
   }
 
   return fullText;
