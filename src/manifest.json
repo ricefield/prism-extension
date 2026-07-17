@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Prism",
+  "version": "0.1.0",
+  "description": "Adds citation-backed context and a balanced take while you read.",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "sidePanel", "tabs", "activeTab"],
+  "host_permissions": ["http://*/*", "https://*/*", "https://api.openai.com/*"],
+  "background": {
+    "service_worker": "assets/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Prism"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["assets/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src https://api.openai.com"
+  }
+}
