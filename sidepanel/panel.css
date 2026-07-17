@@ -1,0 +1,251 @@
+/* Prism side panel — "optics bench" direction.
+   Quiet cool-neutral surface; the one loud element is the refraction bar,
+   where flat grey light enters the glass and leaves as a spectrum.
+   Analysis text speaks in a serif reading voice; the chrome stays in system sans. */
+
+:root {
+  --paper: #f6f7f9;
+  --panel: #ffffff;
+  --ink: #171a21;
+  --ink-soft: #565e6d;
+  --hairline: #e2e5ea;
+  --glass: #5a4fcf;
+
+  --band-violet: #7b5ee6;
+  --band-blue:   #3f7fd6;
+  --band-green:  #2f9e6e;
+  --band-amber:  #d99a2b;
+  --band-red:    #cf4f45;
+
+  --spectrum: linear-gradient(90deg,
+    var(--band-violet), var(--band-blue), var(--band-green),
+    var(--band-amber), var(--band-red));
+
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  height: 100%;
+}
+
+/* ---------- Header ---------- */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 10px;
+}
+
+.brand { display: flex; align-items: center; gap: 8px; }
+.mark { width: 20px; height: 20px; color: var(--ink); }
+.brand h1 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.header-actions { display: flex; gap: 6px; }
+
+.ghost-btn {
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: none;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.ghost-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+/* ---------- The refraction bar (signature) ----------
+   Left half: flat grey "white light". Right half: the spectrum.
+   Idle: dim. Working: the spectrum half shimmers. Done: fully lit. */
+
+.refraction-bar {
+  position: relative;
+  height: 3px;
+  margin: 0 16px 0;
+  display: flex;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.beam-in  { flex: 0 0 38%; background: var(--hairline); }
+.beam-out { flex: 1; background: var(--spectrum); opacity: 0.25; transition: opacity 0.4s; }
+
+.refraction-bar[data-mode="working"] .beam-out {
+  opacity: 1;
+  background: var(--spectrum);
+  background-size: 200% 100%;
+  animation: sweep 1.6s linear infinite;
+}
+.refraction-bar[data-mode="done"] .beam-out { opacity: 1; }
+.refraction-bar[data-mode="error"] .beam-out { background: var(--band-red); opacity: 0.7; }
+
+@keyframes sweep {
+  from { background-position: 0% 0; }
+  to   { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .refraction-bar[data-mode="working"] .beam-out { animation: none; opacity: 0.7; }
+}
+
+/* ---------- States ---------- */
+
+main { padding: 18px 16px 28px; }
+
+.state { padding-top: 26px; text-align: left; max-width: 42ch; }
+.state-title {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.state-detail { color: var(--ink-soft); font-size: 13px; }
+
+.action-btn {
+  margin-top: 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--glass);
+  border: none;
+  border-radius: 7px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.action-btn:hover { filter: brightness(1.08); }
+
+.search-log {
+  list-style: none;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.search-log li {
+  padding: 3px 0 3px 16px;
+  position: relative;
+}
+.search-log li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 9px;
+  width: 8px; height: 2px;
+  background: var(--spectrum);
+  border-radius: 1px;
+}
+
+/* ---------- Result ---------- */
+
+.result-meta {
+  font-size: 12px;
+  color: var(--ink-soft);
+  border: 1px solid var(--hairline);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 8px 11px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.result-meta .who { color: var(--ink); font-weight: 600; }
+
+.analysis {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.62;
+}
+
+.analysis p { margin: 0 0 12px; }
+.analysis strong { font-weight: 650; }
+.analysis em { font-style: italic; }
+.analysis code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  background: #eceef2;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.analysis ul, .analysis ol { margin: 0 0 12px 20px; }
+.analysis li { margin-bottom: 5px; }
+
+.analysis a {
+  color: var(--band-blue);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--band-blue) 35%, transparent);
+}
+.analysis a:hover { border-bottom-color: var(--band-blue); }
+
+/* Section headers: each of the skill's five sections maps to a band of the spectrum. */
+.analysis h2 {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 24px 0 9px;
+  padding-top: 12px;
+  position: relative;
+}
+.analysis h2::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 26px; height: 3px;
+  border-radius: 2px;
+  background: var(--band, var(--ink-soft));
+}
+.analysis h2:first-child { margin-top: 0; }
+
+.analysis h2[data-band="0"] { --band: var(--band-violet); }
+.analysis h2[data-band="1"] { --band: var(--band-blue); }
+.analysis h2[data-band="2"] { --band: var(--band-green); }
+.analysis h2[data-band="3"] { --band: var(--band-amber); }
+.analysis h2[data-band="4"] { --band: var(--band-red); }
+
+.analysis h3 {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 650;
+  margin: 16px 0 6px;
+}
+
+/* streaming caret */
+.analysis.streaming::after {
+  content: "";
+  display: inline-block;
+  width: 8px; height: 15px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--spectrum);
+  border-radius: 2px;
+  animation: blink 1s steps(2) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .analysis.streaming::after { animation: none; opacity: 0.6; }
+}
+
+.result-footer {
+  margin-top: 22px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--glass);
+  outline-offset: 2px;
+}
