@@ -45,7 +45,7 @@
       if (!main) return null;
       const quote = main.querySelector('div[data-pressable-container="true"]');
       const inQuote = (n) => quote?.contains(n);
-      const lines = (root, skip) => [...root.querySelectorAll('span[dir="auto"]')].filter((s) => !skip(s) && !s.closest('a[role="link"], [role="button"], time') && !s.parentElement.closest('span[dir="auto"]')).map((s) => clean(s.innerText)).filter((t) => t && !/^(\d+[hdwmy]|translate|·|[\d.,]+[KM]?)$/i.test(t));
+      const lines = (root, skip) => [...root.querySelectorAll('span[dir="auto"]')].filter((s) => !skip(s) && !s.closest('a[role="link"], [role="button"], time') && !s.parentElement.closest('span[dir="auto"]')).map((s) => clean(s.innerText)).filter((t) => t && !/^(\d+[hdwmy]|translate|\d+\/\d+\/\d+|·|[\d.,]+[KM]?)$/i.test(t));
       return { text: lines(main, inQuote).join('\n\n'), time: main.querySelector('time')?.dateTime || '', quoted: quote ? [{ text: lines(quote, () => false).join('\n\n') }] : [], images: pics(main, (i) => !inQuote(i) && i.naturalWidth > 200), links: external(main, /(^|\.)(threads|instagram|fbcdn|cdninstagram)\.(com|net)$/) };
     },
     Bluesky: () => ({ remote: true }), // the engine reads it from Bluesky's public API
@@ -61,14 +61,16 @@
       const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => /"@type"\s*:\s*(\[[^\]]*)?"[A-Za-z]*(Article|Posting)"/.test(s.textContent));
       if (meta('og:type') !== 'article' && !ld) return null;
       const drop = 'aside, nav, footer, header, form, figcaption, [class*="comment" i], [class*="related" i], [class*="newsletter" i], [class*="promo" i], [aria-hidden="true"]';
-      const paras = (r) => [...r.querySelectorAll('p, blockquote, h2, h3, li')].filter((p) => !p.closest(drop) && !p.parentElement.closest('blockquote, li') && (p.tagName !== 'LI' || clean(p.innerText).length > 40)).map((p) => clean(p.innerText)).filter((t) => t.length > 1);
+      // only junk inside the container counts: Substack's own <article> is class "newsletter-post"
+      const within = (r, n) => { const d = n.closest(drop); return d && d !== r && r.contains(d); };
+      const paras = (r) => [...r.querySelectorAll('p, blockquote, h2, h3, li')].filter((p) => !within(r, p) && !p.parentElement.closest('blockquote, li') && (p.tagName !== 'LI' || clean(p.innerText).length > 40)).map((p) => clean(p.innerText)).filter((t) => t.length > 25 || /[.!?:”"—]$/.test(t)).filter((t) => !/^<iframe|^(already have an account|create a free account|sign up|subscribe)\b/i.test(t));
       const roots = [...document.querySelectorAll('[itemprop="articleBody"], .available-content, article, main')];
       // the smallest container holding most of the article's text
       const scored = roots.map((r) => ({ r, n: paras(r).join('').length })).sort((a, b) => b.n - a.n);
       const best = scored.filter((s) => s.n >= scored[0].n * 0.85).pop();
       if (!best || best.n < 500) return null;
       const text = paras(best.r).join('\n\n');
-      return { title: clean(meta('og:title') || document.querySelector('h1')?.innerText), text: text.slice(0, 40000) + (text.length > 40000 ? '\n\n[The article continues.]' : ''), author: clean(meta('author') || document.querySelector('[rel="author"], [class*="byline" i]')?.innerText).slice(0, 120), time: meta('article:published_time') || document.querySelector('time')?.dateTime || '', images: pics(best.r, (i) => i.naturalWidth >= 400 && !i.closest(drop)), links: [] };
+      return { title: clean(meta('og:title') || document.querySelector('h1')?.innerText), text: text.slice(0, 40000) + (text.length > 40000 ? '\n\n[The article continues.]' : ''), author: clean(meta('author') || document.querySelector('[rel="author"], [class*="byline" i]')?.innerText).split('\n')[0].slice(0, 120), time: meta('article:published_time') || document.querySelector('time')?.dateTime || '', images: pics(best.r, (i) => i.naturalWidth >= 400 && !within(best.r, i)), links: [] };
     },
   };
   function capture(w) {
