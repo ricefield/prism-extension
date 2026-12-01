@@ -1,6 +1,5 @@
 node_modules/
 dist/
+.env
+keys/
 .DS_Store
-coverage/
-test-results/
-playwright-report/
