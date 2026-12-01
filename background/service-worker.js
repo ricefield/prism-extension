@@ -2,7 +2,7 @@
 
 import { runTriage, runAnalysis, ApiError } from './api.js';
 import {
-  getSettings, getCached, setCached,
+  getSettings, getCached, setCached, cacheKey,
   budgetRemaining, consumeBudget
 } from './cache.js';
 
@@ -221,8 +221,8 @@ async function startPipeline(tabId, url, match, force) {
     try {
       const triage = await runTriage(extracted, settings);
       if (!triage.worth_analyzing) {
-        setState(tabId, { status: 'skipped', reason: triage.reason, meta });
         await setCached(url, { skipped: true, reason: triage.reason, meta });
+        setState(tabId, { status: 'skipped', reason: triage.reason, meta });
         return;
       }
 
@@ -254,8 +254,8 @@ async function startPipeline(tabId, url, match, force) {
         }
       });
 
-      setState(tabId, { status: 'done', markdown, meta, searches, cached: false });
       await setCached(url, { markdown, meta, searches, model: settings.analysisModel });
+      setState(tabId, { status: 'done', markdown, meta, searches, cached: false });
     } finally {
       keepAlive.stop();
     }
@@ -349,7 +349,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         return;
       }
       if (msg.type === 'prism-reanalyze') {
-        const { cacheKey } = await import('./cache.js');
         await chrome.storage.local.remove(await cacheKey(tab.url));
       }
       cancelDwell(msg.tabId);
@@ -361,7 +360,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       await registerExtraNewsSites();
       sendResponse({ ok: true });
     }
-  })();
+  })().catch((err) => {
+    console.error('Prism: message handler failed', err);
+    sendResponse({ ok: false, error: err?.message || 'Prism could not complete that action.' });
+  });
   return true; // async response
 });
 

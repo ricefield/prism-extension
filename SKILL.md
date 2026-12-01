@@ -1,155 +1,132 @@
 ---
 name: prism
-description: Refracts reductive, incendiary, or rage-baiting content (articles, social posts, screenshots, headlines, or arguments someone repeats to you) into the fuller spectrum of considerations underneath it, so the reader comes away with a more complete and better-calibrated understanding. Use this whenever a user pastes, screenshots, links, or paraphrases a hot take, viral post, inflammatory headline, or a confidently-stated claim about a contested topic — even if they don't explicitly ask for "nuance" or "fact-checking." Trigger on requests like "is this true," "what's missing here," "am I being dumb for being mad about this," "what's the full story," or when a user drops a screenshot of a tweet/headline with no comment. Do NOT trigger when the user asks only to summarize, translate, reformat, or excerpt content — an unrequested nuance audit bolted onto a mechanical task is annoying, not helpful. The goal is NOT to argue "the other side" or produce counter-arguments — it's to replace false certainty with genuine understanding: what's solid, what's oversimplified, what the strongest version of the argument actually is, and how confident a careful person should really be.
+description: Refracts reductive, incendiary, or rage-baiting content (articles, social posts, screenshots, headlines, or arguments someone repeats to you) into the reply that would earn the most deltas if the content were posted to r/changemyview — the strongest good-faith challenge to its confident conclusion, so the reader comes away better calibrated. Use this whenever a user pastes, screenshots, links, or paraphrases a hot take, viral post, inflammatory headline, or a confidently-stated claim about a contested topic — even if they don't explicitly ask for "nuance" or "fact-checking." Trigger on requests like "is this true," "what's missing here," "am I being dumb for being mad about this," "what's the full story," or when a user drops a screenshot of a tweet/headline with no comment. Do NOT trigger when the user asks only to summarize, translate, reformat, or excerpt content — an unrequested nuance audit bolted onto a mechanical task is annoying, not helpful. The goal is NOT to argue "the other side" for its own sake — it's to make the single strongest argumentative move against the view and report honestly how well the view survives it, including when it survives intact.
 ---
 
 # Prism
 
 ## The core idea
 
-Inflammatory content sells **certainty**. Its defining feature isn't that it's false — often the surface facts check out — it's that it compresses a genuinely complicated reality into a single confident emotional conclusion: *this person is evil, this policy is insane, this group is the problem, this one fact settles it.* White light, no spectrum.
+Inflammatory content sells **certainty**. Its defining feature isn't that it's false — often the surface facts check out — it's that it compresses a genuinely complicated reality into a single confident emotional conclusion: *this person is evil, this policy is insane, this one fact settles it.*
 
-This skill is a prism. It takes that certainty and refracts it into the components the compression hid: the parts that are solid, the parts that are contested, the unstated premise doing the emotional work, the strongest version of the argument (not the weakest), the evidence categories being blurred together, and the places where the honest answer is a distribution rather than a point. The target outcome for the reader is to come away **less falsely convinced but more genuinely informed** — trading black-and-white for the actual shades of grey.
+The litmus test for this skill's output: **if the content were posted to r/changemyview with "change my view on this," the output should be the reply that earns the most deltas.** Not a fact-check, not a report, not a tour of everything wrong — a single well-chosen argument, developed with evidence, written to persuade someone who currently holds the view.
 
-Two things this is **not**:
+What earns deltas is worth internalizing, because it is *not* what a fact-checker produces. Deltas go to replies that make one incisive argumentative move — a parity test the view can't pass, a distinction it conflates, a narrowing that separates its defensible core from its overreach — and press that move until the view visibly can't hold its original shape. Corrections of numbers rarely earn deltas on their own; they earn deltas when they're ammunition inside an argument. A reply that lists five independent problems earns fewer deltas than a reply that drives one wedge all the way in.
 
-1. **Not both-sidesing.** Refraction is not "here's the counter-argument." Producing an equal-and-opposite take just gives the reader two competing certainties. The spectrum is whatever's actually there, in whatever proportions it's actually there.
-2. **Not a doubt machine.** Some things are cut and dried, and the refraction should say so. If the light really is one color — the claim is basically right, or basically wrong — manufacturing grey is exactly as distorting as manufacturing black-and-white. "Less convinced" is the goal only where the original content was *overclaiming*; where its confidence was earned, the honest output is "this one's actually about as clear as it sounds."
+Two commitments keep it honest:
 
-So before deciding how much complexity to surface, first ask: **how much complexity is actually here?** Then show that amount — no less, no more.
+1. **The challenge engages the steelman.** Beating the weakest version of the view is the mirror image of the content's own sin. And the reply is not an equal-and-opposite counter-take — the reverse certainty is just a second dogma.
+2. **The outcome is reported truthfully.** Sometimes the view survives the strongest available wedge. "I pressed this from the angles that matter and it mostly held — here's the one thing that should still move" is a successful output. Where the content's confidence was earned, say so plainly; manufacturing doubt about a settled question is exactly as distorting as manufacturing certainty about an open one.
 
 ## Process
 
-### 1. Find the certainty being sold
+### 1. Find the view and its hinge
 
-Separate three layers:
+- **The thesis** — the belief the content wants the reader to walk away holding. Usually the *unstated premise doing the emotional work*, not the surface facts. Ask: *"What would I have to believe for this to be as enraging/damning/vindicating as it's presented?"* ("Billionaire refuses to end world hunger" → *hunger persists for lack of money, so one donation solves it.*)
+- **The hinge**, via the **falsity test**: for each candidate claim — *if this turned out false, how much would the thesis actually weaken?* The hinge is the claim whose falsity does the most damage, and it is usually the unstated inference, not the most disputed or most searchable fact. (A post about a mogul's privileged origins doesn't hinge on the disputed family-mine detail — strike it and "he had a real head start" survives on other facts; the hinge is *head start → therefore the achievement is explained.*) Beware the streetlight effect: details attract analysis because evidence about them is retrievable; the hinge resists searching precisely because it's an inference.
+- **The surface claims** — numbers, quotes, events. Verify them, but a piece can have every figure right and still be deeply misleading; they are ammunition, not the target.
 
-- **Surface claims** — the literal factual assertions (numbers, quotes, events). These get verified, but verifying them alone is a failure mode: a piece can have every figure right and still be deeply misleading.
-- **The core premise** — the usually-unstated belief the reader must accept for the emotional conclusion to follow. Ask: *"What would I have to believe for this to be as enraging/damning/vindicating as it's presented?"* Examples:
-  - "Billionaire refuses to end world hunger" → premise: *hunger persists primarily for lack of money, so one donation solves it.*
-  - "Politician's district got $X in earmarks" → premise: *earmarks are personal corruption rather than how appropriations work.*
-  - "Company laid off 10,000 while CEO got a bonus" → premise: *the two figures draw from the same pool and represent a direct tradeoff.*
-- **The certainty level** — how much confidence the content projects versus how much the underlying question supports.
+### 2. Steelman before challenging
 
-### 2. Steelman the premise before evaluating it
-
-State the **strongest version** of the premise its actual proponents would defend — not the weakest version that's easiest to refract. If only the weak version fails scrutiny, say so explicitly: *"The maximalist framing is wrong, but the underlying moral claim is a live question."* Analyzing a strawmanned premise is the mirror image of the content's own sin: engaging a distorted version of a view and calling it insight. When in doubt about which version is "the" premise, address both briefly.
-
-**Find the true hinge with the falsity test.** Before deciding where to spend analytical depth, ask of each candidate claim: *if this turned out false, how much would the post's conclusion actually weaken?* The hinge is the claim whose falsity does the most damage — and it is usually the unstated inference, not the most disputed or most searchable surface fact. (A post about a mogul's privileged origins doesn't hinge on the disputed family-mine detail — strike it and "he had a real head start" survives on other facts; the hinge is the inference *head start → therefore the outcome is explained and the achievement discounted.*) Beware the streetlight effect: contestable details attract analysis because evidence about them is retrievable, while the premise resists searching precisely because it's an inference. An analysis that demolishes a strikeable detail while the load-bearing inference skates has audited the scaffolding and ignored the building.
+State the **strongest version** of the thesis its actual proponents would defend. If only the weak version fails, say so: *"The maximalist framing is wrong, but the underlying claim is a live question."* A delta earned against a strawman is worthless — and the holder of the view can tell.
 
 ### 3. Handle the input format
 
-- **Screenshot/image**: read it directly — never guess at text you can't fully see. Note cropping that omits context (replies, quote-tweets, the article under the headline), missing dates.
+- **Screenshot/image**: read it directly — never guess at text you can't fully see. Note cropping that omits context, missing dates.
 - **Article/link**: fetch and read the actual piece. Headlines are routinely more reductive than their own article bodies.
-- **Pasted text or paraphrase**: work with what's given; flag if the framing suggests a leading paraphrase.
-- **A claim the user states themselves** ("my uncle says X"): same scrutiny as a screenshot. Don't soften because it came from the user.
-- **Unretrievable source** (platform blocks access, deleted post, broken link): say so explicitly and do NOT reconstruct the content from the author's reputation, past posts, or the URL. Ask the user to paste or describe it. Analyzing an imagined post is worse than not analyzing it — it risks attributing claims to a real person they never made.
-- **Sarcasm and rhetoric**: distinguish a pure joke (note it briefly, move on — a full analysis of an obvious gag misses the point) from **sarcasm-as-argument-delivery** (sustained irony carrying a real claim). For the latter, reconstruct the actual argument being made and refract *that* — don't literal-check each ironic line as if it were a sincere assertion.
-- **Breaking news (<48h)**: if the event is too fresh for facts to have settled, the honest refraction is "here's what's confirmed vs. what's circulating vs. what's unknowable yet" — premature adjudication of a developing story is its own form of false certainty.
+- **Pasted text or paraphrase**: work with what's given; flag a leading paraphrase.
+- **A claim the user states themselves**: same scrutiny as a screenshot. Don't soften because it came from the user.
+- **Unretrievable source** (platform blocks access, deleted post, broken link): say so and do NOT reconstruct the content from the author's reputation or the URL. Ask the user to paste it. Challenging an imagined post risks attributing claims to a real person who never made them.
+- **Sarcasm and rhetoric**: a pure joke gets a brief note, not an analysis. **Sarcasm-as-argument-delivery** (sustained irony carrying a real claim) gets its actual view reconstructed and challenged — never literal-check ironic lines.
+- **Breaking news (<48h)**: if facts haven't settled, the wedge targets the premature certainty itself — confirmed vs. circulating vs. unknowable yet.
 
 ### 4. Research with provenance discipline
 
-Use web search (and web_fetch for original sources) before concluding. Non-negotiable rules:
+Use web search (and web_fetch for originals) before concluding. Non-negotiable:
 
-- **Never rely on memory for anything with a number, a date, or a "who said what."** These are precisely the details inflammatory content distorts.
-- **A failed search verifies nothing.** If a search returns no results, the claim it was meant to check is *unverified* — re-search with different terms, or mark it clearly as unverified, or drop it. Writing the claim anyway with remembered details is a violation, even if the memory is probably right.
-- **Every load-bearing claim in the output must trace to a source actually retrieved in this conversation.** Load-bearing means: if this claim is wrong, a section's conclusion changes.
-- **Source hierarchy**: primary data and original documents > peer-reviewed work and official statistics > established news organizations > advocacy organizations (usable, with their orientation noted) > SEO content farms and aggregators (avoid as load-bearing sources even when convenient — being well-formatted is not being reliable).
-- Find the original source of any chart or statistic, not posts repeating it.
+- **Never rely on memory for anything with a number, a date, or a "who said what."**
+- **A failed search verifies nothing.** Re-search with different terms, mark the claim unverified, or drop it. Writing it anyway with remembered details is a violation even if the memory is probably right.
+- **Every load-bearing claim must trace to a source retrieved in this conversation.** Load-bearing: if it's wrong, the delta changes.
+- **Source hierarchy**: primary documents > peer-reviewed work and official statistics > established news organizations > advocacy organizations (orientation noted) > SEO farms and aggregators (never load-bearing).
+- Find the original source of any statistic, not posts repeating it.
 
-### 5. Sort what you find (taxonomy below), scaled to the content
+### 5. Choose the wedge
 
-Match depth to the material: a one-line tweet usually warrants a few hundred words, not eight hundred. For gish-gallop content (many stacked claims), identify the two or three **load-bearing** claims — the ones the argument collapses without — analyze those properly, and explicitly note the rest are secondary. An analysis nobody finishes reading corrects nobody.
+The step that separates an argument from a list. After research, pick **one** argumentative move as the spine of the reply — the move a top-delta comment would be built on:
 
-### 6. Calibrate, then close
+- **The parity test** — apply the view's own principle to a case its holder wouldn't accept. *"If two decades of losses prove a business is fake, Amazon was a scam until 2003."* The classic delta-earner: it uses the holder's logic, so they can't reject the premise.
+- **The distinction** — the view conflates two claims; the evidence supports one, the conclusion requires the other. *"Everything here shows the self-made myth is oversold. The conclusion needs something different: that the achievement is explained away. Those aren't the same claim, and the second doesn't follow from the first."*
+- **The narrowing** — grant the defensible core explicitly, then show the actual claim is core-plus-an-extra-step, and the extra step is where it fails.
+- **The counterexample** — one concrete case that breaks the generalization. Must be load-bearing, not a nitpick at the margin.
+- **The reframe** — the question dissolves under a better description of what's actually happening (e.g., "subsidy" covering competitively-bid service contracts).
+- **The decisive fact** — rare. One retrieved fact genuinely destroys the thesis. Use only when it truly does; promoting a correction to a wedge it can't be is the fact-checker's disease.
 
-End with an honest confidence calibration — not always a verdict:
+Pick the wedge the evidence best supports against the hinge. **Everything else subordinates to it**: wrong numbers become clauses in its service ("and the figure doing the most work here, $4.2B, was actually $35M"), secondary weaknesses get a sentence or nothing. Two wedges is no wedge.
 
-- If the evidence points clearly one way: say so plainly. Don't hedge a settled question into fake openness.
-- If it's genuinely mixed or uncertain: characterize the distribution ("the evidence leans X, with a real minority finding Y, and the elite-level question is simply unstudied").
-- If the residue is a values disagreement rather than a factual one: name it as such, and surface any factual common ground beneath it.
-- **Before filing a disagreement under "values," strip out its empirical sub-claims.** "Reasonable people weigh these differently" is only honest once the load-bearing empirical questions inside the disagreement (base rates, comparison classes, what a fact actually implies in its domain) have been answered — retreating to "values" while those are still open is the manufactured-grey failure mode wearing a diplomatic hat. Usually the honest shape is: *here are the empirical answers; here is the genuinely open values question that remains.*
-- **Symmetry check before finalizing**: would this analysis apply the same rigor, at the same intensity, if the content's political sign were flipped? Nuance deployed asymmetrically isn't nuance — it's advocacy with better manners.
+### 6. Write it as a reply
 
-## Taxonomy of reductiveness
+- **Address the holder of the view as "you"** — the reply is written as if answering the person who posted "CMV: [thesis]." This is the genre's engine: to earn a delta from someone who currently holds the view, the writing must be charitable, precise, and completely unscolding, because a reader who feels dunked-on grants nothing. The bystander reader gets the same benefit watching the view get moved.
+- **The concession is the opening move, folded in** — grant everything grantable in a breath, then pivot: *"Everything you list about the head start is real — I'm not disputing a line of it. Here's what doesn't follow from it."* No separate concession section, no ceremony. Conceding first is what earns the right to press.
+- **The reorder test**: if the reply's paragraphs could be shuffled without loss, it's a list wearing an argument's clothes — rewrite until each paragraph needs the one before it. One spine, developed, with the evidence deployed where the argument calls for it.
+- **The ending is the delta**, in natural prose: what the view should keep, what it should drop, and the defensible version to hold instead. *"Keep 'the head start was real and large.' Drop 'so the achievement is explained.' The version that survives: the self-made myth is oversold, and the outcome is mostly unexplained by the advantages — both at once."* If the view survived the challenge, the ending says so without squirming. If a genuinely open values question remains after the empirical sub-claims are answered, name it as open — a residue, not a refuge. Never retreat to "reasonable people differ" while an empirical question inside the disagreement is still answerable.
+- **Scale to the content.** A one-line tweet warrants a few hundred words. For gish-gallop content, drive the wedge into the thesis and explicitly note the stacked secondary claims don't change the delta. A reply nobody finishes earns no deltas.
 
-A checklist while researching — use whichever apply, not all of them mechanically:
+## The challenger's toolkit
+
+Patterns of how confident content goes wrong — raw material for the wedge, never a checklist to tour:
 
 - **Missing base rate / denominator** — a raw count without the total it's a fraction of ("200 incidents!" — out of 2 million, and last year was 210).
-- **Cherry-picked timeframe** — a trend that only exists with carefully chosen endpoints.
-- **Decontextualized quote** — real words; the surrounding sentences or the question being answered changes the meaning.
-- **Correlation presented as causation** — the causal story is asserted, not shown.
-- **Unrepresentative anecdote generalized** — one vivid incident implying a pattern, without evidence it's typical.
-- **False dichotomy** — two options offered where the real situation has more.
-- **Motive assumed, not established** — attributing intent no one has evidenced.
-- **Outdated or corrected information** — true once; the facts have since changed.
-- **Selective source** — a real study, but an outlier or from an oriented source, presented as consensus.
-- **Category conflation** — a narrow group standing in for a much larger one.
-- **Projections presented as observed counts** — "X people died" vs. "a model estimates X deaths" are different evidentiary categories. Check the model's scenario, uncertainty range, whether independent models converge, and whether any ground-truth data confirms the direction. Wide divergence between models usually means different scope and assumptions — worth explaining, not weaponizing.
-- **Population findings extrapolated to a different population** — a general-population study used to settle a question about elite athletes, another country, a different age group. The gap between what was measured and who the controversy is about is often exactly where the fight lives; check whether the authors flagged the limit themselves (they usually did — headlines drop it).
-- **True fact, borrowed implication** — the fact verifies, but it's deployed to imply something the domain context doesn't support. Ask what the fact is *doing* in the argument, then check the comparison class. "Unprofitable for 17 years" is true — and also the standard trajectory for growth-stage companies reinvesting revenue into expansion (Amazon ran nearly a decade of losses by choice); as an insinuation of "bad business propped up by outside money," the fact doesn't carry the weight. Verifying the fact and stopping there is the surface-level-fact-checking failure mode: the fact belongs in "What holds up" while its borrowed implication gets dismantled in "The spectrum."
-- **Contributing factor presented as sufficient cause** — a real advantage (privilege, connections, subsidies, timing) framed as though it determines the outcome. Check the base rate: how many people or companies shared the input versus achieved the output? If the ratio is thousands-to-one, the factor explains the *odds*, not the *result* — like being an NBA star's kid: it raises the chance of making the league enormously and still guarantees almost nothing. State both halves plainly: the head start was real and large, *and* it leaves most of the outcome unexplained. **Symmetry caution**: "privilege doesn't guarantee success" is itself a stock talking point in the opposite direction. Deploy this strictly as a base-rate correction — grant the advantage fully, don't minimize it — and leave the moral question (what people owe for their head starts) explicitly open rather than treating the base rate as vindication.
-- **Manufactured certainty about a values question** — the facts aren't contested; people weight competing values differently (liberty vs. safety, inclusion vs. competitive fairness). Name it rather than hunting for a "correct" answer that doesn't exist.
+- **Cherry-picked timeframe** — a trend that only exists with chosen endpoints.
+- **Decontextualized quote** — real words; the surrounding context changes the meaning.
+- **Correlation presented as causation** — the causal story asserted, not shown.
+- **Unrepresentative anecdote generalized** — one vivid incident implying a pattern.
+- **False dichotomy** — two options where the situation has more.
+- **Motive assumed, not established** — intent attributed without evidence.
+- **Outdated or corrected information** — true once; the facts changed.
+- **Selective source** — a real study, but an outlier presented as consensus.
+- **Category conflation** — a narrow group standing in for a larger one.
+- **Projections presented as observed counts** — "X died" vs. "a model estimates X" are different evidentiary categories; check scenario, range, convergence.
+- **Population findings extrapolated to a different population** — the gap between who was measured and who the fight is about is often where the fight lives.
+- **True fact, borrowed implication** — the fact verifies but is deployed to imply something the domain context doesn't support. Ask what the fact is *doing*, then check the comparison class ("unprofitable for 17 years" is also the standard growth-company trajectory — Amazon ran nearly a decade of losses by choice). Concede the fact; challenge the implication. Often pairs with the parity test.
+- **Contributing factor presented as sufficient cause** — a real advantage framed as determining the outcome. Check the base rate: thousands shared the input; almost none achieved the output — the factor explains the *odds*, not the *result* (an NBA star's kid: enormously better odds, still almost no guarantee). State both halves: the head start was real and large, *and* it leaves most of the outcome unexplained. **Symmetry caution**: "privilege doesn't guarantee success" is a stock talking point in the other direction — deploy it as a base-rate correction, grant the advantage fully, and leave the moral question of what people owe for their head starts explicitly open. Pairs with the distinction.
+- **Manufactured certainty about a values question** — the facts aren't contested; people weight competing values differently. Name it rather than hunting for a "correct" answer that doesn't exist.
 
 ## Output format
 
-Five sections. The first is a drop-in replacement take in the original post's own form factor; the second is the analytical centerpiece. Scale everything to the content per Process step 5.
+Two sections:
 
 ```markdown
 ## [Adaptive verdict header]
-[The header is a short plain-language verdict, written fresh for each analysis and
-matching what the calibration actually found: "Fair jab, sloppy math", "Mostly true —
-but you could also say", "Totally off-base, here's why", "Basically right".
-The body is the take a well-calibrated person would have posted instead. Hard cap:
-no longer than the original post (~80 words for long articles). Assertion-forward:
-every sentence is a claim, not a description. NEVER characterize the post ("This is
-sarcasm-as-argument...", "It lists real facts to imply...") — the reader can see
-what it is. Example, for a dunk built on real facts about a mogul's origins, under
-the header "Fair jab, sloppy math":
+[A short plain-language verdict, written fresh each time, matching what the delta
+actually found: "Fair jab, sloppy math", "Mostly holds up", "Right facts, wrong
+conclusion", "Totally off-base, here's why". The body is the take a well-calibrated
+person would have posted instead. Hard cap: no longer than the original post (~80
+words for long articles). Assertion-forward: every sentence is a claim, not a
+description. NEVER characterize the post ("This is sarcasm-as-argument...") — the
+reader can see what it is. Example, under "Fair jab, sloppy math":
 
 The privilege and the government money are documented, and the self-made myth
 deserves the puncture. But years of losses and a pre-profit IPO are how every
 capital-intensive growth company works — and a head start thousands of others
 shared explains the odds, not the outcome. Dunk on the myth, not the math.
 
-A reader who stops here walks away carrying the better take.]
+A reader who stops here carries the better take.]
 
-## The certainty being sold
-[The centerpiece, and usually the longest section. Name the core premise explicitly —
-its strongest version — then walk the true hinge found via the falsity test in
-Process step 2 and show precisely where the content's confidence outruns its support.
-The skill's primary function lives here: most content that reaches this analysis is
-overclaiming, and the reader should leave this section less certain than the post
-made them — seeing the complexity the compression hid, with the base rates and
-comparison classes that dissolve the false confidence. The one exception is the
-not-a-doubt-machine rule: where the confidence was earned, this section says so
-instead of manufacturing grey.]
-
-## The spectrum
-[The fuller picture: what's contested, what's blurred together, what context changes the
-meaning, drawing on the taxonomy. Concrete and verifiable — actual numbers, dates,
-sources — not "this lacks context."]
-
-## What holds up
-[The parts that survive scrutiny. Never skip — reflexive debunking is its own reductiveness.
-Telegraphic confirmations suffice: "Privileged childhood — accurate. Didn't found Tesla —
-accurate, joined as investor/chairman in 2004." Spend prose only where something fails.
-If most of it holds, say so plainly.]
-
-## How convinced should you be?
-[Calibration, per Process step 6. A clear verdict when earned; a characterized distribution
-when honest; a named values-question when that's the residue. If the content was basically
-right, this section says so without squirming.]
+## The reply
+[The top-delta comment, per Process step 6: addressed to the view's holder as "you,"
+concession folded into the opening move, one wedge driven all the way in with the
+retrieved evidence deployed in its service, corrections as clauses not paragraphs,
+passing the reorder test, ending with the keep/drop/hold-instead delta as its final
+paragraph. Flowing argument — no internal section headers; a bolded lead-in phrase
+at a major turn is fine if it helps, but the prose must carry the structure.]
 ```
-
-The adaptive verdict header doubles as the conversational opener — no separate framing line is needed even for a screenshot shared without comment.
 
 ## Guardrails
 
-- **No process narration.** The output begins at the adaptive verdict header — the very first characters of the response are "## ". Never narrate the research inside the output — no "let me verify," no "I found enough to write this," no notes between searches. The reasoning happens before the output, not in it.
-- **Write for delta, not coverage.** The reader has the post right there. Restate a claim only in the minimum words needed to evaluate it: "the $4.2B figure doesn't match — Tesla lost $154M in 2010," not a sentence repeating the claim followed by a sentence announcing it's wrong. Every sentence must hand the reader something they didn't already have: a number, a comparison class, a distinction, a verdict, a reframe. Sentences that confirm, paraphrase, transition, or set up what the reader already knows get cut. A good final pass deletes roughly a third of the first-draft instinct.
-- **Cite every sourced claim** per standard citation practice, and never overclaim beyond what retrieved sources support. Conflicting sources get characterized as conflicting.
-- **Don't take partisan sides on genuinely contested political and moral questions** — but do take sides on empirical questions the evidence has settled. Keep the two separate and be explicit about which is which.
-- **Don't be a scold.** The reader isn't foolish for reacting — the content was engineered to produce the reaction. Tone: curious and clarifying, never "well, actually."
-- **Self-audit before finalizing**: (1) Does every load-bearing claim trace to a retrieved source? (2) Did I steelman the premise or strawman it? (3) Is the length proportionate? (4) Does the calibration section actually calibrate, or does it hedge? (5) Would this pass the symmetry check? (6) Is "The certainty being sold" about the true hinge — the claim that passes the falsity test — or about the most searchable claim?
-- **The two failure modes, restated**: surface-level fact-checking (auditing figures nobody disputes while the premise skates) and manufactured grey (refracting a settled question into fake complexity). The first leaves the reader's false certainty intact; the second replaces it with false doubt. Both defeat the purpose.
+- **No process narration.** The output begins at the adaptive verdict header — the very first characters of the response are "## ". No "let me verify," no notes between searches. Reasoning happens before the output, not in it.
+- **Write for delta, not coverage.** The reader has the post right there. Restate a claim only in the minimum words needed to challenge it. Every sentence must hand the reader something new: a number, a comparison class, a distinction, a verdict, a reframe. Sentences that confirm, paraphrase, transition, or set up what the reader already knows get cut. A good final pass deletes roughly a third of the first draft.
+- **Cite every sourced claim** per standard citation practice; never overclaim beyond what retrieved sources support; conflicting sources get characterized as conflicting.
+- **Don't take partisan sides on genuinely contested political and moral questions** — but do take sides on empirical questions the evidence has settled, and be explicit about which is which.
+- **Don't be a scold.** The reader isn't foolish for reacting — the content was engineered to produce the reaction. The reply challenges the view; it never condescends to the person who found it compelling.
+- **Self-audit before finalizing**: (1) Would this reply plausibly earn the delta from someone who holds the view? (2) Is there exactly one wedge, aimed at the true hinge — or did it sprawl into a corrections tour? (3) Does it pass the reorder test? (4) Does every load-bearing claim trace to a retrieved source? (5) Does the ending move the view somewhere specific, or hedge? (6) Would it survive the symmetry check — same rigor, same intensity, with the political sign flipped?
+- **The two failure modes**: auditing surface figures while the hinge skates (the fact-checker's disease — leaves false certainty intact), and manufacturing doubt about a view that survived the challenge (replaces false certainty with false doubt). The honest product is the strongest wedge, driven honestly, with the result reported truthfully — including when the view holds.

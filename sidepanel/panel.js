@@ -215,12 +215,35 @@
 
   // ---------- Buttons ----------
 
-  const analyzeNow = () => chrome.runtime.sendMessage({ type: 'prism-analyze-now', tabId: currentTabId });
+  async function sendAction(type) {
+    try {
+      const response = await chrome.runtime.sendMessage({ type, tabId: currentTabId });
+      if (response?.ok === false) {
+        render({ status: 'error', error: response.error || 'Prism could not complete that action.' });
+        return false;
+      }
+      return true;
+    } catch (err) {
+      render({ status: 'error', error: err?.message || 'Prism could not reach the background worker.' });
+      return false;
+    }
+  }
+
+  const analyzeNow = () => sendAction('prism-analyze-now');
   $('analyze-anyway').addEventListener('click', analyzeNow);
   $('analyze-over-budget').addEventListener('click', analyzeNow);
   $('retry').addEventListener('click', analyzeNow);
-  $('reanalyze').addEventListener('click', () =>
-    chrome.runtime.sendMessage({ type: 'prism-reanalyze', tabId: currentTabId }));
+  $('reanalyze').addEventListener('click', async () => {
+    const button = $('reanalyze');
+    button.disabled = true;
+    button.textContent = 'Re-analyzing…';
+    try {
+      await sendAction('prism-reanalyze');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Re-analyze';
+    }
+  });
   $('open-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
   $('go-settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
 
