@@ -16,3 +16,17 @@ function inline(t, el, doc) {
   }
   el.append(t.slice(at));
 }
+const LINK = /\[([^\]]+)\]\((https:(?:[^\s()]|\([^\s()]*\))+)\)/g;
+// Each page the answer links, once, named by its link text.
+export function sources(text) {
+  const seen = new Map();
+  for (const m of text.matchAll(LINK)) {
+    const url = m[2], k = url.replace(/#.*$/, '').replace(/\/$/, '');
+    if (seen.has(k)) continue;
+    const t = m[1].replace(/[\s,.;:]+$/, '');
+    seen.set(k, { url, title: t.charAt(0).toUpperCase() + t.slice(1), domain: new URL(url).hostname.replace(/^www\./, '') });
+  }
+  return [...seen.values()];
+}
+// For pasting where links and markdown don't survive.
+export const toPlain = (text) => text.replace(LINK, '$1 ($2)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*\n]+)\*/g, '$1');

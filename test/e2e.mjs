@@ -2,12 +2,13 @@
 import https from 'node:https'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-e2e-'));
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', tmp + '/k', '-out', tmp + '/c', '-days', '2', '-subj', '/CN=x.com'], { stdio: 'ignore' });
-const api = { delay: 0, mode: 'ok', worth: 0.95, calls: [] };
+const api = { delay: 0, mode: 'ok', worth: 0.95, calls: [], forms: [] };
 const tw = (id, t, inner = '') => `<article data-testid="tweet"><div data-testid="User-Name">Bob @bob</div><div data-testid="tweetText">${t}</div>${inner}<a href="/bob/status/${id}"><time datetime="2026-01-01">x</time></a></article>`;
 const tweet = (p) => { const id = p.match(/status\/(\d+)/)?.[1]; return `<main>${/^50\d$/.test(id) ? tw('499', 'PARENT tweet') : ''}${id ? tw(id, id === '77' ? 'Pure greed.' : 'TWEET ' + id, id === '600' ? '<div role="link"><div data-testid="User-Name">Q @quoted</div><div data-testid="tweetText">QUOTED</div></div>' : '') : tw('1000', 'feed')}</main>`; };
 const article = `<html><head><meta property="og:type" content="article"><meta property="og:title" content="T"></head><body><nav><p>${'NAVJUNK '.repeat(80)}</p></nav><article class="newsletter-post">${Array.from({ length: 40 }, (_, i) => `<p>Para ${i} ${'lorem ipsum '.repeat(25)}</p>`).join('')}<aside><p>RELATEDJUNK ${'x '.repeat(40)}</p></aside></article></body></html>`;
 https.createServer({ key: fs.readFileSync(tmp + '/k'), cert: fs.readFileSync(tmp + '/c') }, async (q, r) => {
   const h = q.headers.host;
+  if (h === 'docs.google.com') { let b = ''; for await (const c of q) b += c; api.forms.push({ url: q.url, body: new URLSearchParams(b) }); r.writeHead(200, { 'content-type': 'text/html' }); return r.end('ok'); }
   if (h === 'openrouter.ai') {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (q.method === 'OPTIONS') { r.writeHead(200, cors); return r.end(); }
@@ -54,17 +55,23 @@ let bad = 0; const ok = (n, c, d = '') => { if (!c) bad++; console.log((c ? 'ok 
 const clear = () => ev(panel, 'chrome.storage.local.clear().then(()=>1)');
 
 await go('bob/status/1'); let s = await until(/NOTE1/);
-ok('opens a post, answer appears by itself', /NOTE1.*\| REPLY1/.test(s), s);
+ok('opens a post, answer appears by itself', /NOTE1[\s\S]*REPLY1/.test(s), s);
+ok('header names the post, not Prism again', /^@bob on X\s*TWEET 1$/.test(await ev(panel, `document.querySelector('#post').innerText.trim()`)) && !/Prism/.test(await ev(panel, `document.querySelector('header').innerText`)), await ev(panel, `document.querySelector('header').innerText`));
+ok('sources listed once each with domains', (await ev(panel, `[...document.querySelectorAll('#source-list li')].map(l=>l.innerText.replace(/\\s+/g,' ')).join('|')`)) === 'A a.example.com|B b.example.com', await ev(panel, `document.querySelector('#source-list').innerText`));
 ok('model output is not parsed as HTML', (await ev(panel, `document.querySelectorAll('main img').length`)) === 0 && /<img src=x/.test(s), s);
 ok('links work', (await ev(panel, `document.querySelectorAll('#reply a').length`)) === 2);
 ok('pill is on the page', (await ev(tab, `document.documentElement.lastElementChild.tagName`)) === 'DIV');
+await sleep(600); ok('pill hides while the panel shows its post', (await ev(tab, `document.documentElement.lastElementChild.style.display`)) === 'none');
+await ev(panel, `document.querySelector('[data-rating="Missed the point"]').click();document.querySelector('#fb-comment').value='too long';document.querySelector('#fb-send').click();1`); await sleep(800);
+{ const f = api.forms[0]; ok('feedback reaches the form', f?.url === '/forms/d/e/TESTFORM/formResponse' && f.body.get('entry.1') === 'Missed the point' && f.body.get('entry.2') === 'too long' && f.body.get('entry.3') === 'https://x.com/i/status/1' && /NOTE1/.test(f.body.get('entry.4')) && f.body.get('entry.6') === 'e2e', JSON.stringify(f && [...f.body])); }
+ok('and says so', /been sent/.test(await see()));
 api.calls.length = 0; await ev(tab, `document.documentElement.lastElementChild.click();1`); await sleep(500); ok("a page's fake click does nothing", !api.calls.length);
 ok('spend is recorded', (await ev(panel, `chrome.storage.local.get().then(s=>Object.keys(s).join()+(s.spend.usd>0))`)) === 'spendtrue');
 await spa('home'); s = await until(/Open one/); ok('feed: old answer gone, feed not judged', /Open one/.test(s) && !api.calls.some((c) => c.tag === 'judge'), s);
-api.delay = 1500; await spa('bob/status/2'); await until(/researching/i, 12000); await spa('bob/status/3'); s = await see(); ok('leaving mid-answer: nothing of post 2 on post 3', !/NOTE2|REPLY2/.test(s), s);
+api.delay = 1500; await spa('bob/status/2'); s = await until(/Reading a\.example\.com/, 12000); ok('shows what it is reading', /Read the post Research · \d pages? Check the sources/.test(s), s); await spa('bob/status/3'); s = await see(); ok('leaving mid-answer: nothing of post 2 on post 3', !/NOTE2|REPLY2/.test(s), s);
 s = await until(/NOTE3/, 24000); ok('post 3 shows only post 3', /NOTE3/.test(s) && !/2 plain|REPLY2/.test(s), s); await sleep(4000); s = await see(); ok("post 2 finishing late doesn't replace it", /NOTE3/.test(s), s);
 await spa('bob/status/2'); s = await until(/NOTE2/, 3000); ok('going back shows post 2 without paying again', /NOTE2/.test(s) && api.calls.filter((c) => c.tag === 'judge' && c.id === '2').length === 1, s);
-await spa('bob/status/4'); await until(/researching/i, 12000); await cdp(panel, [['Page.enable'], ['Page.reload']]); s = await see(); ok('reopening the panel mid-run keeps its place', /researching|checking|NOTE4/i.test(s), s); s = await until(/NOTE4/, 20000); ok('and the whole answer arrives', /NOTE4.*REPLY4/.test(s), s); api.delay = 0;
+await spa('bob/status/4'); await until(/under a minute/, 12000); await cdp(panel, [['Page.enable'], ['Page.reload']]); s = await see(); ok('reopening the panel mid-run keeps its place', /under a minute|NOTE4/.test(s), s); s = await until(/NOTE4/, 20000); ok('and the whole answer arrives', /NOTE4.*REPLY4/.test(s), s); api.delay = 0;
 for (const [n, u] of [['500', 'bob/status/500'], ['501', 'bob/status/501/photo/1'], ['502', 'BOB/status/502']]) { await go('home'); api.calls.length = 0; await go(u); await until(new RegExp('NOTE' + n), 12000); const c = api.calls.find((x) => x.tag === 'judge'); ok('right tweet: ' + u, c?.all.includes('TWEET ' + n) && !c.all.includes('PARENT'), c?.all); }
 api.calls.length = 0; await go('bob/status/77'); await until(/NOTE/, 12000); ok('very short posts are judged', api.calls.some((c) => c.tag === 'judge' && c.all.includes('Pure greed.')));
 api.calls.length = 0; await go('bob/status/600'); await until(/NOTE600/, 12000); ok('quoted post is included as a quote', /TWEET 600[\s\S]*Quoted post, @quoted: QUOTED/.test(api.calls.find((c) => c.tag === 'judge')?.all || ''), api.calls[0]?.all);
@@ -75,7 +82,12 @@ api.mode = 'ok'; await ev(panel, `document.querySelector('#go').click();1`); s =
 api.worth = 0.2; await go('bob/status/14'); s = await until(/much to add/); ok('quiet post stays quiet', /much to add/.test(s) && !api.calls.some((c) => c.tag === 'writer' && c.id === '14'), s); await ev(panel, `document.querySelector('#go').click();1`); s = await until(/NOTE14/); ok('"anyway" button works', /NOTE14/.test(s), s);
 api.worth = 0.95; await ev(panel, `chrome.storage.local.set({spend:{day:new Date().toLocaleDateString('en-CA'),usd:0.95}}).then(()=>1)`); await go('bob/status/15'); s = await until(/automatic limit/); ok('daily limit: waits for a click', /automatic limit/.test(s) && !api.calls.some((c) => c.tag === 'writer' && c.id === '15'), s); await clear();
 await ev(panel, `chrome.windows.create({url:'https://x.com/home'}).then(()=>1)`); await sleep(2500); s = await see(); ok('another window does not change this panel', /automatic limit/.test(s), s);
-await cdp(panel, [['Page.enable'], ['Page.navigate', { url: 'about:blank' }]]); let slept = false; for (let i = 0; i < 50 && !slept; i++) { await sleep(1500); slept = (await workers()).length === 0; }
+ok('flagged pill hidden while the panel shows it', (await ev(tab, `document.documentElement.lastElementChild.style.display`)) === 'none');
+await ev(panel, `document.querySelector('#aa').click();document.querySelector('[data-v=dark]').click();document.querySelector('[data-v=xl]').click();1`); await sleep(300); await cdp(panel, [['Page.enable'], ['Page.reload']]);
+ok('text settings stick', (await ev(panel, `document.documentElement.dataset.theme+document.documentElement.dataset.size+getComputedStyle(document.body).backgroundColor`)) === 'darkxlrgb(27, 26, 32)');
+await cdp(panel, [['Page.enable'], ['Page.navigate', { url: 'about:blank' }]]); await sleep(1500);
+ok('pill comes back when the panel closes', (await ev(tab, `document.documentElement.lastElementChild.style.display`)) === '', await ev(tab, `document.documentElement.lastElementChild.style.display`));
+let slept = false; for (let i = 0; i < 50 && !slept; i++) { await sleep(1500); slept = (await workers()).length === 0; }
 ok('worker actually went to sleep', slept); api.calls.length = 0; await go('bob/status/16'); for (let i = 0; i < 40 && api.calls.filter((c) => c.tag === 'writer').length < 2; i++) await sleep(300); await sleep(800);
 await cdp(panel, [['Page.enable'], ['Page.navigate', { url: `chrome-extension://${id}/src/panel/panel.html` }]]); s = await until(/NOTE16/); ok('a new post still works after the worker slept', /NOTE16/.test(s), s);
 console.log(bad ? bad + ' FAILED' : 'all passed'); process.exit(bad ? 1 : 0);

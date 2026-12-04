@@ -3,7 +3,7 @@ import { createJobs } from '../src/engine/jobs.js'; import { readBluesky } from 
 const tickle = () => new Promise((r) => setTimeout(r, 5));
 function rig({ yes = true, spent = 0, write = async () => ({ note: 'n', reply: 'r' }) } = {}) {
   const log = []; let sig; const o = { yes, spent, write, runs: 0 };
-  const j = createJobs({ makeApi: (s) => { sig = s; return {}; }, makeResearch: () => ({ write: (p, st) => { o.runs++; return o.write(p, st); } }), judge: async () => ({ yes: o.yes }), prepare: async (p) => p, spent: async () => o.spent, onChange: (x) => log.push(x.status) });
+  const j = createJobs({ makeApi: (s) => { sig = s; return {}; }, makeResearch: () => ({ write: (p, st, sp) => { o.runs++; return o.write(p, st, sp); } }), judge: async () => ({ yes: o.yes }), prepare: async (p) => p, spent: async () => o.spent, onChange: (x) => log.push(x.status) });
   return { j, log, o, sig: () => sig };
 }
 const P = (k) => ({ key: k, url: 'https://x.com/i/status/' + k, site: 'X', text: 't' + k });
@@ -17,6 +17,10 @@ test('leaving one post never shows its answer on the next', async () => {
 });
 test('closing the tab stops the run and forgets it', async () => { const r = rig({ write: () => new Promise(() => {}) }); r.j.seen(1, P('a')); await tickle(); r.j.closed(1); assert.ok(r.sig().aborted); assert.equal(r.j.view(1).status, 'none'); });
 test('failures are shown and can be retried', async () => { const { j, o } = rig({ write: async () => { throw new Error('x'); } }); await j.seen(1, P('a')); assert.equal(j.view(1).status, 'failed'); o.write = async () => ({ note: 'n', reply: 'r' }); await j.want('a'); assert.equal(j.view(1).status, 'done'); });
+test('research steps are shown while it works', async () => {
+  let go; const { j } = rig({ write: (p, st, step) => new Promise((r) => { step({ kind: 'search', what: 'q' }); step({ kind: 'read', what: 'https://a.org/' }); go = r; }) });
+  j.seen(1, P('a')); await tickle(); assert.deepEqual(j.view(1).steps.map((s) => s.kind), ['search', 'read']); go({ note: 'n', reply: 'r' }); await tickle(); assert.equal(j.view(1).url, 'https://x.com/i/status/a');
+});
 test('at most two runs at once', async () => { const { j, o } = rig({ write: () => new Promise(() => {}) }); for (const k of 'abc') { j.seen(1, P(k)); await tickle(); } assert.equal(o.runs, 2); assert.equal(j.view(1).status, 'flagged'); });
 test('bluesky: quote, image and link', async () => {
   const post = { author: { handle: 'a.b' }, record: { text: 'T', createdAt: 'D' }, embed: { record: { record: { author: { handle: 'q.r' }, value: { text: 'Q' } } }, media: { images: [{ fullsize: 'https://i/1' }] } } };

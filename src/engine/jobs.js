@@ -11,9 +11,9 @@ export function createJobs({ makeApi, makeResearch, judge, prepare, spent, onCha
 
   async function run(j) {
     if (j.status === 'running' || j.status === 'done') return;
-    set(j, { status: 'running', stage: 'researching', error: null });
+    set(j, { status: 'running', stage: 'researching', error: null, steps: [] });
     await guard(j, async () => {
-      const out = await makeResearch(j.api, j.ac.signal).write(j.post, (stage) => set(j, { stage }));
+      const out = await makeResearch(j.api, j.ac.signal).write(j.post, (stage) => set(j, { stage }), (s) => set(j, { steps: [...j.steps, s].slice(-40) }));
       set(j, out.nothing ? { status: 'nothing', nothing: out.nothing } : { status: 'done', note: out.note, reply: out.reply });
     });
   }
@@ -47,7 +47,7 @@ export function createJobs({ makeApi, makeResearch, judge, prepare, spent, onCha
     closed(tab) { at.delete(tab); for (const j of [...jobs.values()]) if (j.tabs.delete(tab) && !j.tabs.size) drop(j); },
     view(tab) {
       const key = at.get(tab) ?? null, j = jobs.get(key);
-      return { key, ...(j ? { status: j.status, stage: j.stage, note: j.note, reply: j.reply, nothing: j.nothing, error: j.error, capped: j.capped, ready: !!j.ready, site: j.post.site, author: j.post.author, title: j.post.title || (j.post.text || '').slice(0, 120) } : { status: key ? 'waiting' : 'none' }) };
+      return { key, ...(j ? { status: j.status, stage: j.stage, note: j.note, reply: j.reply, nothing: j.nothing, error: j.error, capped: j.capped, steps: j.steps, ready: !!j.ready, url: j.post.url, site: j.post.site, author: j.post.author, title: j.post.title || (j.post.text || '').slice(0, 280) } : { status: key ? 'waiting' : 'none' }) };
     },
     tabsOn: (key) => [...at].filter(([, k]) => k === key).map(([t]) => t),
   };

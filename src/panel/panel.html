@@ -1,5 +1,30 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Prism</title><link rel="stylesheet" href="panel.css">
-<header><b>Prism</b><span id="what"></span></header>
-<main aria-live="polite"><section id="note" hidden></section><section id="reply" hidden></section><div id="state" hidden><p id="msg"></p><button id="go" type="button" hidden></button></div></main>
-<footer><details><summary>What Prism sends</summary><p>When you stay on a post or article on a site Prism covers, its text and images go to OpenRouter and the AI companies behind it. If Prism writes a reply, so do searches about it, and Prism opens the pages it cites from your browser, without your cookies. Nothing is saved except today’s running cost.</p></details></footer>
+<script src="../logo.js"></script>
+<header>
+  <div id="post" hidden><div class="who"><b id="author"></b><span id="site"></span></div><p id="excerpt"></p></div>
+  <button id="aa" class="icon" type="button" aria-label="Text settings" aria-expanded="false" aria-controls="prefs" title="Text settings">Aa</button>
+</header>
+<div id="prefs" hidden role="group" aria-label="Text settings">
+  <div class="row"><span>Theme</span><div class="seg" data-pref="theme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
+  <div class="row"><span>Size</span><div class="seg" data-pref="size"><button type="button" data-v="s" aria-label="Small"><span style="font-size:11px">A</span></button><button type="button" data-v="m" aria-label="Medium"><span style="font-size:13px">A</span></button><button type="button" data-v="l" aria-label="Large"><span style="font-size:15px">A</span></button><button type="button" data-v="xl" aria-label="Extra large"><span style="font-size:18px">A</span></button></div></div>
+  <div class="row"><span>Font</span><div class="seg" data-pref="font"><button type="button" data-v="sans">Sans</button><button type="button" data-v="serif" class="serif">Serif</button></div></div>
+  <div class="row"><span>Spacing</span><div class="seg" data-pref="spacing"><button type="button" data-v="tight">Tight</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="loose">Loose</button></div></div>
+</div>
+<main aria-live="polite">
+  <section id="answer" hidden>
+    <div id="note-box"><div class="label"><span>Additional context</span><button class="copy" type="button" data-copy="note">Copy</button></div><div id="note" class="prose"></div></div>
+    <h2 class="divider"><span>Full reply</span></h2>
+    <div id="reply" class="prose"></div>
+    <section id="sources"><h2>Sources</h2><ol id="source-list"></ol></section>
+    <div class="actions"><button class="ghost copy" type="button" data-copy="all">Copy note and reply</button></div>
+    <section id="feedback" hidden>
+      <h2>Was this useful?</h2>
+      <div class="choices"><button type="button" data-rating="Helpful">👍 Helpful</button><button type="button" data-rating="Not helpful">👎 Not helpful</button><button type="button" data-rating="Missed the point">Missed the point</button></div>
+      <div id="fb-more" hidden><textarea id="fb-comment" rows="3" placeholder="What would have made it better? (optional)"></textarea><div class="send"><button id="fb-send" type="button">Send</button><span id="fb-error" role="alert"></span></div><p class="fine">Sends your rating, comment, the post’s link and this answer to Prism’s developer.</p></div>
+      <p id="fb-done" hidden>Thanks, that’s been sent.</p>
+    </section>
+  </section>
+  <div id="state" hidden><div id="mark"></div><p id="msg"></p><ol id="steps" hidden></ol><ul id="trail" hidden></ul><button id="go" type="button" hidden></button></div>
+</main>
+<footer><details><summary>What Prism sends</summary><p>When you stay on a post or article on a site Prism covers, its text and images go to OpenRouter and the AI companies behind it. If Prism writes a reply, so do searches about it, and Prism opens the pages it cites from your browser, without your cookies. If you send feedback, your rating, comment, the post’s link and the answer go to a Google Form. Nothing is saved except today’s running cost and your text settings.</p></details></footer>
 <script type="module" src="panel.js"></script></html>
