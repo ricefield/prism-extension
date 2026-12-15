@@ -52,10 +52,13 @@ async function* chunks(body) {
 }
 
 // onCost is called even when the reply turns out unusable: it was still billed.
+// key is the key, or a function that gives it (the reader's own key can change while Prism runs).
 export function createApi({ key, onCost = () => {}, signal, fetch: f = (...a) => fetch(...a) }) {
   const post = async (path, body) => {
+    const k = typeof key === 'function' ? await key() : key;
+    if (!k) throw new ApiError(401, 'no OpenRouter key');
     const s = AbortSignal.timeout(240000);
-    const res = await f(BASE + path, { method: 'POST', signal: signal ? AbortSignal.any([signal, s]) : s, headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await f(BASE + path, { method: 'POST', signal: signal ? AbortSignal.any([signal, s]) : s, headers: { authorization: `Bearer ${k}`, 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) throw new ApiError(res.status, (await res.text()).slice(0, 300));
     return res;
   };

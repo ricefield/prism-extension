@@ -2,15 +2,29 @@
 <script src="../logo.js"></script>
 <header>
   <div id="post" hidden><div class="who"><b id="author"></b><span id="site"></span></div><p id="excerpt"></p></div>
-  <button id="aa" class="icon" type="button" aria-label="Text settings" aria-expanded="false" aria-controls="prefs" title="Text settings">Aa</button>
+  <button id="aa" class="icon" type="button" aria-label="Settings" aria-expanded="false" aria-controls="prefs" title="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
-<div id="prefs" hidden role="group" aria-label="Text settings">
+<div id="prefs" hidden role="group" aria-label="Settings">
+  <div id="account" hidden>
+    <div class="row"><span>OpenRouter</span><span class="acct"><span id="acct-state"></span><button id="acct-btn" class="ghost small" type="button"></button></span></div>
+    <div class="row"><span>Runs by itself, per day</span><div class="seg" id="limit"><button type="button" data-v="0">Off</button><button type="button" data-v="0.5">$0.50</button><button type="button" data-v="1">$1</button><button type="button" data-v="3">$3</button></div></div>
+    <p class="fine">Past this, Prism waits for you to click. A reply costs about 10 cents. OpenRouter’s own limit for the key still applies.</p>
+  </div>
   <div class="row"><span>Theme</span><div class="seg" data-pref="theme"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
   <div class="row"><span>Size</span><div class="seg" data-pref="size"><button type="button" data-v="s" aria-label="Small"><span style="font-size:11px">A</span></button><button type="button" data-v="m" aria-label="Medium"><span style="font-size:13px">A</span></button><button type="button" data-v="l" aria-label="Large"><span style="font-size:15px">A</span></button><button type="button" data-v="xl" aria-label="Extra large"><span style="font-size:18px">A</span></button></div></div>
   <div class="row"><span>Font</span><div class="seg" data-pref="font"><button type="button" data-v="sans">Sans</button><button type="button" data-v="serif" class="serif">Serif</button></div></div>
   <div class="row"><span>Spacing</span><div class="seg" data-pref="spacing"><button type="button" data-v="tight">Tight</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="loose">Loose</button></div></div>
 </div>
 <main aria-live="polite">
+  <section id="setup" hidden>
+    <div id="setup-mark"></div>
+    <h1>Connect OpenRouter to start</h1>
+    <p>Prism writes its replies with AI models it reaches through <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>, using your own account. A reply costs about 10 cents, paid from your OpenRouter credit.</p>
+    <button id="connect" type="button">Connect OpenRouter</button>
+    <form id="paste"><label for="paste-key">Or paste an OpenRouter key</label><div class="paste-row"><input id="paste-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-or-…"><button id="paste-save" class="ghost" type="submit">Save</button></div></form>
+    <p id="connect-error" role="alert"></p>
+    <p class="fine">OpenRouter asks you to approve a key for Prism and lets you set a spending limit for it. The key stays in this browser. You can delete it any time in OpenRouter’s key settings.</p>
+  </section>
   <section id="answer" hidden>
     <div id="note-box"><div class="label"><span>Additional context</span><button class="copy" type="button" data-copy="note">Copy</button></div><div id="note" class="prose"></div></div>
     <h2 class="divider"><span>Full reply</span></h2>
@@ -26,5 +40,5 @@
   </section>
   <div id="state" hidden><div id="mark"></div><p id="msg"></p><ol id="steps" hidden></ol><ul id="trail" hidden></ul><button id="go" type="button" hidden></button></div>
 </main>
-<footer><details><summary>What Prism sends</summary><p>When you stay on a post or article on a site Prism covers, its text and images go to OpenRouter and the AI companies behind it. If Prism writes a reply, so do searches about it, and Prism opens the pages it cites from your browser, without your cookies. If you send feedback, your rating, comment, the post’s link and the answer go to a Google Form. Nothing is saved except today’s running cost and your text settings.</p></details></footer>
+<footer><details><summary>What Prism sends</summary><p>When you stay on a post or article on a site Prism covers, its text and images go to OpenRouter and the AI companies behind it. If Prism writes a reply, so do searches about it, and Prism opens the pages it cites from your browser, without your cookies. If you send feedback, your rating, comment, the post’s link and the answer go to a Google Form. Nothing is saved except today’s running cost, your settings and, if you connected one, your OpenRouter key.</p></details></footer>
 <script type="module" src="panel.js"></script></html>

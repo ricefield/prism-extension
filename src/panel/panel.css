@@ -39,7 +39,7 @@ main{flex:1;padding:16px}
 #fb-more{margin-top:10px}textarea{width:100%;font:13px/1.4 var(--ui);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical}
 .send{display:flex;align-items:center;gap:10px;margin-top:6px}#fb-error{color:#c0392b;font-size:12px}
 .fine{color:var(--soft);font-size:12px;margin:6px 0 0}#fb-done{color:var(--soft);font-size:13px;margin:10px 0 0}
-#go,#fb-send{font:600 13px var(--ui);color:#fff;background:var(--accent);border:0;border-radius:8px;padding:8px 14px}
+#go,#fb-send,#connect{font:600 13px var(--ui);color:#fff;background:var(--accent);border:0;border-radius:8px;padding:8px 14px}
 
 #state{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding-top:8px}
 #mark{color:var(--fg)}#mark .prism-logo{width:52px;height:40px}#msg{margin:0;font-size:14px}
@@ -53,3 +53,11 @@ main{flex:1;padding:16px}
 @keyframes pulse{50%{background:var(--edge)}}
 @media(prefers-reduced-motion:reduce){#steps li.now::before{animation:none;background:var(--edge)}}
 footer{padding:10px 16px;color:var(--soft);font-size:12px}
+#account{display:grid;gap:8px;padding-bottom:10px;margin-bottom:2px;border-bottom:1px solid var(--line)}#account .fine{margin:0}
+.acct{display:flex;align-items:center;gap:8px}#acct-state{color:var(--fg)}.ghost.small{padding:3px 8px;font-size:12px}
+.icon svg{display:block}
+#setup{display:grid;gap:10px;justify-items:start;padding-top:8px}#setup h1{font:600 17px var(--ui);margin:0}#setup p{margin:0}
+#setup-mark .prism-logo{width:52px;height:40px}#connect:disabled{opacity:.6;cursor:default}#connect-error{color:#c0392b;font-size:13px}#connect-error:empty{display:none}
+#paste{display:grid;gap:4px;width:100%;margin-top:4px}#paste label{font-size:13px;color:var(--soft)}
+.paste-row{display:flex;gap:6px}#paste-key{flex:1;min-width:0;font:13px var(--ui);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#paste-key:focus{outline:2px solid var(--edge);outline-offset:-1px}#paste-save:disabled{opacity:.6;cursor:default}

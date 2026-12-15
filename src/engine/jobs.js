@@ -2,11 +2,13 @@
 import { postText } from './research.js';
 export const AUTO_LIMIT = 1.0, RUN_COST = 0.15, MAX_RUNS = 2;
 
-export function createJobs({ makeApi, makeResearch, judge, prepare, spent, onChange }) {
+export function createJobs({ makeApi, makeResearch, judge, prepare, spent, limit = async () => AUTO_LIMIT, ownKey = false, onChange }) {
   const jobs = new Map(), at = new Map();
   const set = (j, patch) => { Object.assign(j, patch); if (jobs.get(j.key) === j) onChange(j); };
   const running = () => [...jobs.values()].filter((j) => j.status === 'running').length;
-  const why = (e) => (e.status === 401 || e.status === 403 ? 'This copy of Prism isn’t allowed to run any more, or has used up its allowance.' : e.status === 402 ? 'Prism has used up its allowance for now.' : e.status === 429 ? 'Too many requests at once. Try again in a minute.' : 'Something went wrong: ' + e.message + '.');
+  const refused = ownKey ? 'OpenRouter didn’t accept your key, or it has reached its limit. Reconnect OpenRouter in settings (the gear above).' : 'This copy of Prism isn’t allowed to run any more, or has used up its allowance.';
+  const broke = ownKey ? 'Your OpenRouter account is out of credit. Add some at openrouter.ai, then try again.' : 'Prism has used up its allowance for now.';
+  const why = (e) => (e.status === 401 || e.status === 403 ? refused : e.status === 402 ? broke : e.status === 429 ? 'Too many requests at once. Try again in a minute.' : 'Something went wrong: ' + e.message + '.');
   const guard = async (j, fn) => { try { await fn(); } catch (e) { if (!j.ac.signal.aborted) set(j, { status: 'failed', error: why(e) }); } };
 
   async function run(j) {
@@ -24,8 +26,8 @@ export function createJobs({ makeApi, makeResearch, judge, prepare, spent, onCha
       const { yes } = await judge(j.api, postText(j.post));
       j.ready = true;
       if (!yes) return set(j, { status: 'quiet' });
-      const s = await spent();
-      if (s + RUN_COST * (running() + 1) > AUTO_LIMIT || running() >= MAX_RUNS) return set(j, { status: 'flagged', capped: s + RUN_COST > AUTO_LIMIT });
+      const [s, max] = await Promise.all([spent(), limit()]);
+      if (s + RUN_COST * (running() + 1) > max || running() >= MAX_RUNS) return set(j, { status: 'flagged', capped: s + RUN_COST > max });
       await run(j);
     });
   }

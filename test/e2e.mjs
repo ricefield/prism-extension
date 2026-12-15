@@ -1,4 +1,5 @@
 // node test/e2e.mjs  (needs a Chromium in CHROME and a built dist/e2e). Fake sites, fake API, no real traffic.
+// OPEN=1 node test/e2e.mjs  tests dist/e2e-open, built with no key, where the reader connects their own.
 import https from 'node:https'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-e2e-'));
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', tmp + '/k', '-out', tmp + '/c', '-days', '2', '-subj', '/CN=x.com'], { stdio: 'ignore' });
@@ -12,9 +13,10 @@ https.createServer({ key: fs.readFileSync(tmp + '/k'), cert: fs.readFileSync(tmp
   if (h === 'openrouter.ai') {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (q.method === 'OPTIONS') { r.writeHead(200, cors); return r.end(); }
+    if (q.url === '/api/v1/key') { const good = q.headers.authorization === 'Bearer ' + READER_KEY; r.writeHead(good ? 200 : 401, { ...cors, 'content-type': 'application/json' }); return r.end(good ? '{"data":{}}' : '{}'); }
     let b = ''; for await (const c of q) b += c; const j = JSON.parse(b);
     const all = JSON.stringify(j), id = all.match(/TWEET (\d+)/)?.[1] || '?', tag = q.url.includes('decisions') ? 'judge' : j.model.includes('haiku') ? 'small' : 'writer';
-    api.calls.push({ tag, id, all });
+    api.calls.push({ tag, id, all, auth: q.headers.authorization });
     if (tag === 'judge') { r.writeHead(200, { ...cors, 'content-type': 'application/json' }); return r.end(JSON.stringify({ answers: { worth: { noul: api.worth } }, usage: { cost: 0.0001 } })); }
     if (api.mode === '402') { r.writeHead(402, cors); return r.end('{}'); }
     r.writeHead(200, { ...cors, 'content-type': 'text/event-stream' });
@@ -28,12 +30,14 @@ https.createServer({ key: fs.readFileSync(tmp + '/k'), cert: fs.readFileSync(tmp
   r.writeHead(200, { 'content-type': 'text/html' });
   r.end(h.includes('foxnews') ? article : h.includes('example.com') ? '<p>' + 'source text '.repeat(60) + '</p>' : '<html><body>' + tweet(q.url) + '</body></html>');
 }).listen(8444);
-const ext = path.resolve('dist/e2e'), PORT = 9444;
+const OPEN = !!process.env.OPEN, NAME = OPEN ? 'e2e-open' : 'e2e', READER_KEY = 'sk-or-v1-' + 'e'.repeat(40);
+const ext = path.resolve('dist/' + NAME), PORT = 9444;
 const b = spawn(process.env.CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--no-first-run', `--user-data-dir=${tmp}/p`, `--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--host-resolver-rules=MAP * 127.0.0.1:8444, EXCLUDE 127.0.0.1', '--ignore-certificate-errors', 'about:blank'], { stdio: 'ignore' });
 process.on('exit', () => b.kill());
 const J = (p, m = 'GET') => fetch(`http://127.0.0.1:${PORT}` + p, { method: m }).then((r) => r.json());
 for (let i = 0; i < 40; i++) { try { await J('/json/list'); break; } catch { await sleep(250); } }
 await sleep(1500);
+let bad = 0; const ok = (n, c, d = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, c ? '' : String(d).slice(0, 300)); };
 const workers = async () => (await J('/json/list')).filter((t) => t.type === 'service_worker' && t.url.endsWith('src/worker.js'));
 const id = new URL((await workers())[0].url).host, open = async (u) => (await J('/json/new?' + encodeURIComponent(u), 'PUT')).id;
 async function cdp(tid, calls) {
@@ -42,6 +46,8 @@ async function cdp(tid, calls) {
   for (const [m, p] of calls) out = await one(m, p); await sleep(20); if (calls.some(([m]) => m.startsWith('Page.'))) await sleep(900); ws.close(); return out;
 }
 const ev = async (tid, e) => { const r = await cdp(tid, [['Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }]]); return r.result?.value ?? r.exceptionDetails?.exception?.description; };
+let welcome = (await J('/json/list')).filter((t) => t.url.endsWith('/src/panel/panel.html'));
+if (OPEN) { ok('a new install opens the setup screen', welcome.length === 1, welcome.length); for (const w of welcome) await fetch(`http://127.0.0.1:${PORT}/json/close/${w.id}`); }
 const tab = await open('https://x.com/home'), panel = await open(`chrome-extension://${id}/src/panel/panel.html`);
 await sleep(800);
 // The panel runs as a tab here, so it's told which tab counts as the active one, as a real side panel would see.
@@ -51,8 +57,27 @@ const see = () => ev(panel, `[...document.querySelectorAll('main>*')].filter(e=>
 const go = async (u) => { await cdp(tab, [['Page.bringToFront'], ['Page.navigate', { url: u.startsWith('http') ? u : 'https://x.com/' + u }]]); };
 const spa = (u) => ev(tab, `history.pushState({},'','/${u}');document.body.innerHTML=${JSON.stringify(tweet('/' + u))};1`);
 const until = async (re, ms = 14000) => { let s; for (let t = 0; t < ms; t += 300) { s = await see(); if (re.test(s)) return s; await sleep(300); } return s; };
-let bad = 0; const ok = (n, c, d = '') => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + n, c ? '' : String(d).slice(0, 300)); };
-const clear = () => ev(panel, 'chrome.storage.local.clear().then(()=>1)');
+const clear = () => ev(panel, `chrome.storage.local.clear().then(()=>chrome.storage.local.set(${OPEN ? `{key:'${READER_KEY}'}` : '{}'})).then(()=>1)`);
+
+if (OPEN) {
+  let s = await until(/Connect OpenRouter to start/); ok('setup screen until connected', /Connect OpenRouter to start/.test(s), s);
+  api.calls.length = 0; await go('bob/status/90'); await sleep(6000); ok('nothing is sent without a key', !api.calls.length, api.calls.length);
+  await ev(panel, `document.querySelector('#aa').click();1`);
+  ok('settings show the account', (await ev(panel, `document.querySelector('#account').hidden+'|'+document.querySelector('#acct-state').textContent`)) === 'false|Not connected');
+  const paste = (k) => ev(panel, `document.querySelector('#paste-key').value=${JSON.stringify(k)};document.querySelector('#paste-save').click();1`);
+  await paste('sk-ant-api03-' + 'x'.repeat(40)); await sleep(300);
+  ok('a Claude key gets a pointer, not sent', /Anthropic.*OpenRouter/.test(await ev(panel, `document.querySelector('#connect-error').textContent`)) && !api.calls.length);
+  await paste('sk-or-v1-' + 'z'.repeat(40)); s = await until(/doesn’t accept/, 3000); ok('a key OpenRouter refuses is not saved', /doesn’t accept/.test(s) && (await ev(panel, `chrome.storage.local.get('key').then(s=>!s.key)`)), s);
+  await paste(' ' + READER_KEY + ' ');
+  s = await until(/NOTE90/); ok('once connected, the post on screen is answered', /NOTE90/.test(s), s);
+  ok("with the reader's key", api.calls.length && api.calls.every((c) => c.auth === 'Bearer ' + READER_KEY), api.calls.map((c) => c.auth));
+  ok('settings say connected', (await ev(panel, `document.querySelector('#acct-state').textContent+'|'+document.querySelector('#acct-btn').textContent`)) === 'Connected|Disconnect');
+  await ev(panel, `document.querySelector('#limit [data-v="0"]').click();1`); await sleep(300);
+  ok('daily limit is saved', (await ev(panel, `chrome.storage.local.get('limit').then(s=>s.limit)`)) === 0);
+  await go('bob/status/91'); s = await until(/only runs when you ask/); ok('limit off: waits for a click', /only runs when you ask/.test(s) && !api.calls.some((c) => c.tag === 'writer' && c.id === '91'), s);
+  await ev(panel, `document.querySelector('#acct-btn').click();1`); s = await until(/Connect OpenRouter to start/, 3000); ok('disconnect goes back to setup', /Connect OpenRouter to start/.test(s), s);
+  await ev(panel, `document.querySelector('#aa').click();1`); await clear(); await go('home');
+}
 
 await go('bob/status/1'); let s = await until(/NOTE1/);
 ok('opens a post, answer appears by itself', /NOTE1[\s\S]*REPLY1/.test(s), s);
@@ -63,10 +88,10 @@ ok('links work', (await ev(panel, `document.querySelectorAll('#reply a').length`
 ok('pill is on the page', (await ev(tab, `document.documentElement.lastElementChild.tagName`)) === 'DIV');
 await sleep(600); ok('pill hides while the panel shows its post', (await ev(tab, `document.documentElement.lastElementChild.style.display`)) === 'none');
 await ev(panel, `document.querySelector('[data-rating="Missed the point"]').click();document.querySelector('#fb-comment').value='too long';document.querySelector('#fb-send').click();1`); await sleep(800);
-{ const f = api.forms[0]; ok('feedback reaches the form', f?.url === '/forms/d/e/TESTFORM/formResponse' && f.body.get('entry.1') === 'Missed the point' && f.body.get('entry.2') === 'too long' && f.body.get('entry.3') === 'https://x.com/i/status/1' && /NOTE1/.test(f.body.get('entry.4')) && f.body.get('entry.6') === 'e2e', JSON.stringify(f && [...f.body])); }
+{ const f = api.forms[0]; ok('feedback reaches the form', f?.url === '/forms/d/e/TESTFORM/formResponse' && f.body.get('entry.1') === 'Missed the point' && f.body.get('entry.2') === 'too long' && f.body.get('entry.3') === 'https://x.com/i/status/1' && /NOTE1/.test(f.body.get('entry.4')) && f.body.get('entry.6') === NAME, JSON.stringify(f && [...f.body])); }
 ok('and says so', /been sent/.test(await see()));
 api.calls.length = 0; await ev(tab, `document.documentElement.lastElementChild.click();1`); await sleep(500); ok("a page's fake click does nothing", !api.calls.length);
-ok('spend is recorded', (await ev(panel, `chrome.storage.local.get().then(s=>Object.keys(s).join()+(s.spend.usd>0))`)) === 'spendtrue');
+ok('spend is recorded', (await ev(panel, `chrome.storage.local.get().then(s=>Object.keys(s).filter(k=>k!=='key').join()+(s.spend.usd>0))`)) === 'spendtrue');
 await spa('home'); s = await until(/Open one/); ok('feed: old answer gone, feed not judged', /Open one/.test(s) && !api.calls.some((c) => c.tag === 'judge'), s);
 api.delay = 1500; await spa('bob/status/2'); s = await until(/Reading a\.example\.com/, 12000); ok('shows what it is reading', /Read the post Research · \d pages? Check the sources/.test(s), s); await spa('bob/status/3'); s = await see(); ok('leaving mid-answer: nothing of post 2 on post 3', !/NOTE2|REPLY2/.test(s), s);
 s = await until(/NOTE3/, 24000); ok('post 3 shows only post 3', /NOTE3/.test(s) && !/2 plain|REPLY2/.test(s), s); await sleep(4000); s = await see(); ok("post 2 finishing late doesn't replace it", /NOTE3/.test(s), s);
@@ -77,7 +102,7 @@ api.calls.length = 0; await go('bob/status/77'); await until(/NOTE/, 12000); ok(
 api.calls.length = 0; await go('bob/status/600'); await until(/NOTE600/, 12000); ok('quoted post is included as a quote', /TWEET 600[\s\S]*Quoted post, @quoted: QUOTED/.test(api.calls.find((c) => c.tag === 'judge')?.all || ''), api.calls[0]?.all);
 await clear(); api.calls.length = 0; await go('https://www.foxnews.com/politics/some-long-article-slug'); for (let i = 0; i < 40 && !api.calls.some((c) => c.tag === 'writer'); i++) await sleep(300);
 { const w = api.calls.find((c) => c.tag === 'writer')?.all || ''; ok('whole article is sent, without page junk', (w.match(/Para \d+ /g) || []).length === 40 && !/NAVJUNK|RELATEDJUNK/.test(w), (w.match(/Para \d+ /g) || []).length); }
-await clear(); for (const [m, re] of [['cut', /went wrong|cut off/i], ['length', /too long/i], ['402', /allowance/i]]) { api.mode = m; const n = { cut: 11, length: 12, 402: 13 }[m]; await go('bob/status/' + n); s = await until(re); ok('never shown as finished: ' + m, re.test(s) && !/NOTE/.test(s), s); }
+await clear(); for (const [m, re] of [['cut', /went wrong|cut off/i], ['length', /too long/i], ['402', /allowance|out of credit/i]]) { api.mode = m; const n = { cut: 11, length: 12, 402: 13 }[m]; await go('bob/status/' + n); s = await until(re); ok('never shown as finished: ' + m, re.test(s) && !/NOTE/.test(s), s); }
 api.mode = 'ok'; await ev(panel, `document.querySelector('#go').click();1`); s = await until(/NOTE13/); ok('try again works', /NOTE13/.test(s), s);
 api.worth = 0.2; await go('bob/status/14'); s = await until(/much to add/); ok('quiet post stays quiet', /much to add/.test(s) && !api.calls.some((c) => c.tag === 'writer' && c.id === '14'), s); await ev(panel, `document.querySelector('#go').click();1`); s = await until(/NOTE14/); ok('"anyway" button works', /NOTE14/.test(s), s);
 api.worth = 0.95; await ev(panel, `chrome.storage.local.set({spend:{day:new Date().toLocaleDateString('en-CA'),usd:0.95}}).then(()=>1)`); await go('bob/status/15'); s = await until(/automatic limit/); ok('daily limit: waits for a click', /automatic limit/.test(s) && !api.calls.some((c) => c.tag === 'writer' && c.id === '15'), s); await clear();

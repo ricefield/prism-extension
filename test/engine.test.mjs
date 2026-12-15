@@ -21,6 +21,8 @@ for (const [name, parts, err] of [['cut off', [sse({ choices: [{ delta: { conten
   });
 test('bad key and empty credit are fatal', async () => {
   for (const s of [401, 402, 403]) await assert.rejects(createApi({ key: 'k', fetch: async () => new Response('no', { status: s }) }).chat({}), (e) => e.fatal);
+  { const seen = []; const keys = ['k1', 'k2']; const api = createApi({ key: async () => keys.shift(), fetch: async (u, o) => { seen.push(o.headers.authorization); return new Response('no', { status: 500 }); } }); for (let i = 0; i < 2; i++) await api.chat({}).catch(() => {}); assert.deepEqual(seen, ['Bearer k1', 'Bearer k2']); }
+  await assert.rejects(createApi({ key: async () => null, fetch: async () => assert.fail('sent without a key') }).chat({}), (e) => e.status === 401 && e.fatal);
 });
 test('only public https pages', () => {
   for (const u of ['http://a.com', 'https://localhost', 'https://127.0.0.1', 'https://2130706433', 'https://0x7f.1', 'https://[::1]', 'https://nas.local', 'https://router', 'https://a.com:8443', 'https://u:p@a.com', 'https://old.reddit.com/r/x', 'file:///etc/passwd', 'https://x.home.arpa']) assert.throws(() => publicUrl(u), undefined, u);
