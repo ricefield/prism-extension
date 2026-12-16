@@ -102,12 +102,14 @@ The published `docs/privacy.md`. See "Publishing it" at the end of that file.
 
 ## Test instructions for the reviewer (Distribution / Test instructions)
 
-Reviewers can't see a reply without an OpenRouter key. Make a key just for them on openrouter.ai with a
-small limit, such as $2, and put it in the dashboard's test instructions, which only reviewers see:
+Prism ships without a key: each reader brings their own OpenRouter account. No reviewer key is provided, so
+say so plainly and show where the setup is:
 
-> Open any single post on x.com, bsky.app or reddit.com, or an opinion article on a news site in the list
-> (for example theguardian.com/commentisfree). In the side panel, paste this OpenRouter key under "Or paste an
-> OpenRouter key": sk-or-… (limited to $2). Stay on the post for about 5 seconds. If a pill says Prism has
-> context to add, click it.
+> Prism uses the reader's own OpenRouter account, so it needs an OpenRouter key to write replies; none is
+> included. On install a setup tab opens with "Connect OpenRouter" (OAuth) or a box to paste an OpenRouter key.
+> Without a key Prism sends nothing anywhere. With one: open any single post on x.com, bsky.app or reddit.com,
+> or an opinion article on a news site in the list (for example theguardian.com/commentisfree), stay on it for
+> about 5 seconds, and click the pill if one appears. Screenshots of a reply are in the listing.
 
-Delete that key in OpenRouter once the review is done.
+A reviewer who can't see a reply may reject the item as untestable. If that happens, the fix is to add a
+small-limit key here and resubmit.
