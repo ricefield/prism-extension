@@ -3,10 +3,15 @@
 These are for the manifest that `scripts/build.mjs` makes for the keyless store build (`npm run package`):
 
 ```
-permissions:      sidePanel, storage, offscreen, tabs, identity
+permissions:      sidePanel, storage, offscreen, identity
 host_permissions: https://*/*
 content_scripts:  the sites in src/sites.js (MATCHES)
 ```
+
+There's no `tabs` permission. The panel's tab calls (`tabs.query`, `onActivated`, `onUpdated`, `sendMessage`,
+`create`, `onRemoved`) don't need it, and `https://*/*` already lets Prism read the URL of the https tabs it
+works on, the only thing `tabs` would add. Both e2e suites pass without it, including moving between posts in
+the same tab. Don't add it back for `tab.url`.
 
 Each section below starts with text to paste into the matching box on the dashboard's Privacy practices tab.
 Notes for us follow it.
@@ -41,22 +46,6 @@ in memory until the tab closes.
 
 `chrome.offscreen.createDocument({ reasons: ['WORKERS'], ... })` in `src/worker.js`. The engine lives in
 `src/offscreen/offscreen.js`.
-
-## tabs
-
-> Prism's side panel follows the active tab. It listens for tab switches and page changes to show the answer
-> for the post in front of the reader, sends messages to the page's content script (to hide the pill while
-> the panel shows that post), and opens the setup page in a new tab right after install.
-
-Calls: `chrome.tabs.query({active, windowId})`, `tabs.onActivated`, `tabs.onUpdated` (reads `changeInfo.url`),
-`tabs.sendMessage`, `tabs.create`, `tabs.onRemoved`.
-
-**This permission is probably unnecessary.** None of those calls needs `tabs` by itself. The only thing it
-adds is reading tab URLs and titles, and `https://*/*` already gives that for every https tab, the only
-tabs Prism works on. Removing `tabs` doesn't change the install warning, since "Read and change all your
-data on all websites" already covers it, but it's one less permission for review to question. Worth trying:
-drop it from `build.mjs`, then run `npm test` and the `OPEN=1` e2e tests. In particular, check that the panel
-still follows navigation within the same tab (`tabs.onUpdated` with `c.url`).
 
 ## identity
 

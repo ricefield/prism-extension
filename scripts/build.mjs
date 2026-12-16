@@ -20,7 +20,7 @@ fs.writeFileSync(out + '/src/config.js', `export const KEY = ${JSON.stringify(ke
 const icons = Object.fromEntries([16, 32, 48, 128].map((s) => [s, `icons/icon${s}.png`]));
 fs.writeFileSync(out + '/manifest.json', JSON.stringify({
   manifest_version: 3, name: 'Prism', version: '0.2.0', minimum_chrome_version: '116', description: 'The context a one-sided post leaves out.', icons,
-  permissions: ['sidePanel', 'storage', 'offscreen', 'tabs', ...(key ? [] : ['identity'])], host_permissions: ['https://*/*'],
+  permissions: ['sidePanel', 'storage', 'offscreen', ...(key ? [] : ['identity'])], host_permissions: ['https://*/*'],
   background: { service_worker: 'src/worker.js', type: 'module' }, action: { default_title: 'Prism', default_icon: icons }, side_panel: { default_path: 'src/panel/panel.html' },
   content_scripts: [{ matches: MATCHES, js: ['src/logo.js', 'src/page/extract.js', 'src/page/content.js'], run_at: 'document_idle' }],
 }, null, 2));
