@@ -46,18 +46,28 @@ button:hover{background:#5a4dd0}button:focus-visible{outline:3px solid #9d92ff;o
     }
     return true;
   }
-  // In a bar, leaves the same space before the button as the bar leaves between its own last two.
+  // Where an element is really drawn. Reddit wraps some buttons in elements that have no box of their own.
+  function drawn(el) {
+    const r = el.getBoundingClientRect();
+    if (r.width) return r;
+    const inner = [...(el.assignedElements?.() || []), ...(el.shadowRoot?.children || []), ...el.children].map(drawn).filter(Boolean);
+    return inner.length ? { left: Math.min(...inner.map((q) => q.left)), right: Math.max(...inner.map((q) => q.right)) } : null;
+  }
+  // In a bar, leaves the same space before the button as the bar leaves between its own last two. Only ever moves it right, so it can't cover them.
   function space() {
-    const edges = (el) => { const r = (getComputedStyle(el).display === 'contents' && el.assignedElements?.()[0] || el).getBoundingClientRect(); return r.width ? r : null; };
-    const items = [...host.parentElement.children].filter((el) => el !== host && el.compareDocumentPosition(host) & Node.DOCUMENT_POSITION_FOLLOWING).map(edges).filter(Boolean);
-    const [a, b] = items.slice(-2);
+    const all = [...host.parentNode.children], [a, b] = all.slice(0, all.indexOf(host)).map(drawn).filter(Boolean).slice(-2);
     if (!b) return;
-    const gap = b.left - a.right;
-    if (gap >= 0 && gap <= 24) host.style.marginLeft = `${gap - (host.getBoundingClientRect().left - b.right)}px`;
+    const gap = b.left - a.right, now = parseFloat(host.style.marginLeft) || 0;
+    if (gap < 0 || gap > 24) return;
+    const want = Math.max(0, now + gap - (host.getBoundingClientRect().left - b.right));
+    if (Math.abs(want - now) > 0.5) host.style.marginLeft = `${want}px`;
   }
   // Looks for the spot by the post for a few seconds, since pages load in pieces, before settling for the corner.
   function place() {
-    if (host?.isConnected && (!host.hasAttribute('bar') || host.getBoundingClientRect().height)) return; // a bar can stop drawing its slot
+    if (host?.isConnected && (!host.hasAttribute('bar') || host.getBoundingClientRect().height)) { // a bar can stop drawing its slot
+      if (host.getAttribute('bar') === 'row') space(); // the buttons before it can load late
+      return;
+    }
     if (!host) make();
     host.remove();
     for (const a of ['corner', 'bar', 'style']) host.removeAttribute(a);
