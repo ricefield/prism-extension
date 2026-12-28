@@ -94,13 +94,35 @@
     return p.remote || full.text || full.quoted.some((q) => q.text) ? full : null; // ChatGPT's link carries text, so a picture alone isn't enough
   }
 
-  // Where the button goes: under a post's text, or under an article's headline. Null means use the corner.
+  // The row in the top right of an X post that holds Grok and the "…" menu. The button goes just before Grok.
+  const xCorner = (main) => {
+    const caret = main.querySelector('[data-testid="caret"]');
+    let row = null;
+    for (let p = caret?.parentElement; p && p !== main && !p.querySelector('[data-testid="User-Name"]'); p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.display === 'flex' && s.flexDirection === 'row' && (p.children.length > 1 || parseFloat(s.columnGap) > 0)) row = p;
+    }
+    const el = row && ([...row.children].find((c) => c.matches('[aria-label*="Grok"]') || c.querySelector('[aria-label*="Grok"]')) || row.firstElementChild);
+    return el && { el, how: 'before', bar: 'head' };
+  };
+  // The item in Reddit's button bar that holds Share. The button goes after the whole item, as an item of its own:
+  // put beside Share inside it, the two share a line of text and push each other out of level.
+  const redditShare = (sp) => [...(sp.shadowRoot?.querySelectorAll('slot[name*="share"]') || [])]
+    .sort((a, b) => b.assignedElements().length - a.assignedElements().length)
+    .map((slot) => {
+      let el = slot;
+      const row = (p) => { const s = getComputedStyle(p); return /flex$/.test(s.display) && s.flexDirection === 'row' && p.children.length > 1; };
+      while (el.parentElement && !row(el.parentElement)) el = el.parentElement;
+      return el.parentElement && { el, how: 'after', bar: 'row' };
+    }).filter(Boolean);
+
+  // Where the button goes: by Grok on X, by Share on Reddit, under other posts' text, or under an article's headline. Null means use the corner.
   const at = (el, how) => (el ? { el, how } : null);
   const anchors = {
-    X(w) { const main = xPost(w), quote = main && xQuote(main); return at(main && [...main.querySelectorAll('[data-testid="tweetText"]')].find((t) => !quote?.contains(t)), 'after'); },
+    X(w) { const main = xPost(w), quote = main && xQuote(main); return main && [xCorner(main), at([...main.querySelectorAll('[data-testid="tweetText"]')].find((t) => !quote?.contains(t)), 'after')]; },
     Threads(w) { const main = threadsPost(w), quote = main?.querySelector('div[data-pressable-container="true"]'); return at(main && threadsText(main, (n) => quote?.contains(n)).pop()?.parentElement, 'after'); },
     Bluesky(w) { const main = blueskyPost(w); return at(main && [...main.querySelectorAll('[data-word-wrap]')].find((t) => { const q = t.closest('[role="link"]'); return !q || !main.contains(q) || q === main; }), 'after'); },
-    Reddit(w) { const sp = redditPost(w); if (sp) return at(sp.querySelector('[slot="text-body"]'), 'append') || at(sp, 'after'); const t = oldReddit(w); return at(t?.querySelector('.usertext-body') || t?.querySelector('.entry .tagline'), 'after'); },
+    Reddit(w) { const sp = redditPost(w); if (sp) return [...redditShare(sp), at(sp.querySelector('[slot="text-body"]'), 'append') || at(sp, 'after')]; const t = oldReddit(w); return at(t?.querySelector('.usertext-body') || t?.querySelector('.entry .tagline'), 'after'); },
     article() {
       const plain = (s) => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), title = plain(meta('og:title'));
       const heads = [...document.querySelectorAll('h1')].filter((h) => h.getBoundingClientRect().width > 200 && clean(h.innerText));
@@ -108,6 +130,7 @@
       return at(heads.find((h) => { const t = plain(h.innerText); return title && t && (title.startsWith(t) || t.startsWith(title)); }) || (heads.length === 1 ? heads[0] : null), 'after');
     },
   };
-  const anchor = (w) => (w.article ? anchors.article : anchors[w.site])(w);
-  globalThis.PrismPage = { identify, capture, anchor };
+  // Every spot worth trying, best first.
+  const spots = (w) => [(w.article ? anchors.article : anchors[w.site])(w)].flat().filter(Boolean);
+  globalThis.PrismPage = { identify, capture, spots };
 })();
