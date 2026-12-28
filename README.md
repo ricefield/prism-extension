@@ -14,7 +14,8 @@ posts you already have open.
 ## How it works
 
 1. `src/page` runs only on X, Threads, Bluesky, Reddit, Substack and the news sites in `src/sites.js`. When you open
-   a single post or article, it finds that post by its own id and puts the button under its text, or under an
+   a single post or article, it finds that post by its own id and puts the button under its text (on X, next to Grok; on
+   Reddit, next to Share), or under an
    article's headline. If it can't find a safe spot, the button goes in the bottom corner. Feeds and inboxes get no button.
 2. When you click, `src/handoff.js` writes the prompt: the skill's address, then the post's address, author, text,
    any quoted post, and the addresses of its links and images. The whole link is kept under 4,000 characters, so a

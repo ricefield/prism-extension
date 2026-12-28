@@ -1,20 +1,21 @@
 // CHROME=/path/to/chromium node test/e2e.mjs   (after npm run build). Fake sites on localhost, no real traffic.
 import https from 'node:https'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 if (!process.env.CHROME) throw new Error('set CHROME to a Chromium (regular Chrome will not load extensions from the command line)');
-// With no PART, both halves run at once, each in its own browser.
+// With no PART, all three parts run at once, each in its own browser.
 if (!process.env.PART) {
-  const codes = await Promise.all(['posts', 'menu'].map((PART) => new Promise((done) => { let out = ''; const c = spawn(process.execPath, [import.meta.filename], { env: { ...process.env, PART } }); for (const o of [c.stdout, c.stderr]) o.on('data', (d) => { out += d; }); c.on('close', (code) => { console.log(`${PART}\n${out}`); done(code); }); })));
+  const codes = await Promise.all(['posts', 'sites', 'menu'].map((PART) => new Promise((done) => { let out = ''; const c = spawn(process.execPath, [import.meta.filename], { env: { ...process.env, PART } }); for (const o of [c.stdout, c.stderr]) o.on('data', (d) => { out += d; }); c.on('close', (code) => { console.log(`${PART}\n${out}`); done(code); }); })));
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'prism-e2e-'));
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', tmp + '/k', '-out', tmp + '/c', '-days', '2', '-subj', '/CN=x.com'], { stdio: 'ignore' });
-const tw = (id, t, inner = '') => `<article data-testid="tweet"><div data-testid="User-Name">Bob @bob</div><div data-testid="tweetText">${t}</div>${inner}<a href="/bob/status/${id}"><time datetime="2026-01-01">x</time></a></article>`;
+const tw = (id, t, inner = '') => `<article data-testid="tweet"><div style="display:flex;justify-content:space-between;align-items:start"><div data-testid="User-Name" id="name${id}" style="height:40px">Bob @bob</div>${id === '800' ? '' : `<div style="display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:8px"><div style="display:flex"><button id="grok${id}" aria-label="Grok actions" style="width:20px;height:20px;padding:0">G</button></div><div style="display:flex"><button data-testid="caret" style="width:20px;height:20px;padding:0">…</button></div></div></div>`}</div><div data-testid="tweetText">${t}</div>${inner}<a href="/bob/status/${id}"><time datetime="2026-01-01">x</time></a></article>`;
 const QUOTE = '<div role="link"><div data-testid="User-Name">Q @quoted</div><div data-testid="tweetText">QUOTED words</div></div>', PIC = '<img src="https://pbs.twimg.com/media/pic.jpg?name=small">';
 const tweet = (p) => { const id = p.match(/status\/(\d+)/)?.[1]; return `<main>${id === '500' ? tw('499', 'PARENT tweet') : ''}${id ? tw(id, id === '700' ? '' : `TWEET ${id} &amp; more`, id === '600' ? QUOTE : id === '700' ? PIC : '') : 'feed ' + tw('1', 'FEED tweet')}</main>`; };
 const page = (head, body) => `<html><head><meta charset="utf-8">${head}</head><body>${body}</body></html>`;
 const paras = Array.from({ length: 200 }, (_, i) => `<p>Para ${i} of the article says something plain here.</p>`).join('');
 const article = page('<meta property="og:type" content="article"><meta property="og:title" content="The post title">', `<nav><h1>My Newsletter</h1><p>${'NAVJUNK '.repeat(80)}</p></nav><article class="newsletter-post"><h1 id="title">The post title</h1>${paras}</article>`);
-const reddit = page('', '<shreddit-post id="t3_1abc" post-title="CMV: a title" author="ann"><div slot="text-body" id="body"><p>Reddit words.</p></div></shreddit-post>');
+// Reddit draws its button bar inside the post's shadow root; `late` adds Share after a second, `bar` false has no Share at all, `empty` has its slot but nothing in it.
+const reddit = (bar, late, empty) => page('', `<shreddit-post id="t3_1abc" post-title="CMV: a title" author="ann"><div slot="text-body" id="body"><p>Reddit words.</p></div></shreddit-post><script>{const p=document.querySelector('shreddit-post');p.attachShadow({mode:'open'}).innerHTML='<slot name="text-body"></slot><div style="display:flex;align-items:center;gap:12px;overflow:hidden;height:40px"><button id="vote" style="height:32px">Vote</button><button style="height:32px">12</button></div>';const add=()=>{p.shadowRoot.lastChild.insertAdjacentHTML('beforeend','<div style="font-size:26px"><slot name="share-button"></slot></div>');if(!${empty})p.insertAdjacentHTML('beforeend','<span slot="share-button" id="share" style="display:inline-flex;height:32px;align-items:center;font-size:12px">Share</span>')};if(${bar}){${late}?setTimeout(add,1000):add()}}</script>`);
 const bsky = (own) => page('', `<div id="root"></div><script>setTimeout(()=>{root.innerHTML='<div data-testid="postThreadItem-by-other.example"><div data-word-wrap="1">PARENT</div><a href="/profile/other.example/post/3zzz">1h</a></div><div data-testid="postThreadItem-by-a.example"><div data-word-wrap="1" id="own">${own}</div><a href="/profile/a.example/post/3abc/liked-by">likes</a></div>'},1500)</script>`);
 const seen = [];
 https.createServer({ key: fs.readFileSync(tmp + '/k'), cert: fs.readFileSync(tmp + '/c') }, (q, r) => {
@@ -24,7 +25,7 @@ https.createServer({ key: fs.readFileSync(tmp + '/k'), cert: fs.readFileSync(tmp
     return r.end(JSON.stringify(q.url.includes('resolveHandle') ? { did: 'did:plc:1' } : { posts: [{ author: { handle: 'a.example' }, record: { text: 'BLUESKY from the API', createdAt: 't' } }] }));
   }
   r.writeHead(200, { 'content-type': 'text/html' });
-  r.end(h === 'chatgpt.com' ? 'ChatGPT' : h.includes('substack') ? article : h.includes('reddit') ? reddit : h === 'bsky.app' ? (q.url.includes('3bad') ? page('', 'A layout Prism does not know') : bsky('On the page')) : page('', tweet(q.url)));
+  r.end(h === 'chatgpt.com' ? 'ChatGPT' : h.includes('substack') ? article : h.includes('reddit') ? reddit(!q.url.includes('nobar'), q.url.includes('late'), q.url.includes('empty')) : h === 'bsky.app' ? (q.url.includes('3bad') ? page('', 'A layout Prism does not know') : bsky('On the page')) : page('', tweet(q.url)));
 }).listen(0, '127.0.0.1', async function () { try { await run(this.address().port); } catch (e) { console.error(e); process.exit(1); } });
 
 async function run(site) {
@@ -46,7 +47,7 @@ async function run(site) {
     return { id: t.id, c, ev, go: (u) => c('Page.navigate', { url: u }), front: () => c('Page.bringToFront'), click: async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await c('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); } };
   }
   // The button's shadow root is closed to the page, so it's found by being an empty div the page didn't write.
-  const SPOT = `(()=>{const h=[...document.querySelectorAll('div')].filter(d=>!d.childNodes.length&&!d.attributes.length||d.hasAttribute('corner')).filter(d=>d.getBoundingClientRect().height>=20);if(!h.length)return null;const r=h[0].getBoundingClientRect();return{n:h.length,corner:h[0].hasAttribute('corner'),x:r.left+30,y:r.top+12,prev:h[0].previousElementSibling?.id||h[0].previousElementSibling?.innerText||'',parent:h[0].parentElement.id||h[0].parentElement.tagName}})()`;
+  const SPOT = `(()=>{const all=[document,...[...document.querySelectorAll('*')].map(e=>e.shadowRoot).filter(Boolean)].flatMap(r=>[...r.querySelectorAll('div')]);const h=all.filter(d=>!d.childNodes.length&&!d.attributes.length||d.hasAttribute('corner')||d.hasAttribute('bar')).filter(d=>d.getBoundingClientRect().height>=20);if(!h.length)return null;const r=h[0].getBoundingClientRect();const sh=document.getElementById('share')?.getBoundingClientRect(),vo=all.map(e=>e.querySelector('#vote')).find(Boolean)?.getBoundingClientRect(),mid=q=>(q.top+q.bottom)/2;const nx=h[0].nextElementSibling?.querySelector('[id^=grok]'),g=nx?.getBoundingClientRect(),nm=nx&&document.getElementById('name'+nx.id.slice(4)).getBoundingClientRect();return{n:h.length,grok:nx?.id||'',header:!!g&&Math.abs(mid(r)-mid(g))<.6&&Math.abs(g.top-nm.top)<.6&&Math.abs(g.left-r.right-8)<1,beside:!!sh&&Math.abs(r.left-sh.right-12)<1,level:!!sh&&!!vo&&Math.abs(mid(r)-mid(vo))<.6&&Math.abs(mid(sh)-mid(vo))<.6,mids:sh&&vo&&[mid(vo),mid(sh),mid(r),r.left-sh.right],corner:h[0].hasAttribute('corner'),x:r.left+30,y:r.top+12,prev:h[0].previousElementSibling?.id||h[0].previousElementSibling?.innerText||'',bar:h[0].hasAttribute('bar'),parent:h[0].parentElement?.id||h[0].parentElement?.tagName}})()`;
   const chats = async () => (await J('/json/list')).filter((t) => t.type === 'page' && t.url.startsWith('https://chatgpt.com/'));
   const chat = async () => { const t = await until(async () => (await chats())[0]); if (!t) return null; await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`); await until(async () => !(await chats()).length); return new URL(t.url).searchParams.get('q'); };
   const tab = await attach('https://x.com/home');
@@ -57,7 +58,7 @@ async function run(site) {
 
   if (process.env.PART === 'posts') {
   await sleep(1500); ok('no button on a feed', !(await tab.ev(SPOT)));
-  let s = await visit('https://x.com/bob/status/1'); ok('X: button right under the text', s && !s.corner && s.n === 1 && s.prev === 'TWEET 1 & more', s);
+  let s = await visit('https://x.com/bob/status/1'); ok('X: just left of Grok, level with it, and the header stays put', s?.grok === 'grok1' && s.header && !s.corner && s.n === 1, s);
   await tab.ev(`[...document.querySelectorAll('div')].forEach(d=>!d.childNodes.length&&d.click());1`); await sleep(500); ok("a page's fake click does nothing", !(await chats()).length);
   ok('nothing is sent before a click', !seen.some((u) => !/^x\.com/.test(u)), seen);
   let q = await press(); ok('a click opens ChatGPT with the post', /Prism skill[\s\S]*prism-skill\/[0-9a-f]{40}\/skills\/prism\/SKILL\.md[\s\S]*status\/1\nAuthor: @bob\nText:\nTWEET 1 & more$/.test(q || ''), q);
@@ -65,13 +66,20 @@ async function run(site) {
   await tab.front(); await spa('home'); await sleep(900); ok('leaving the post removes the button', !(await tab.ev(SPOT)));
   await spa('bob/status/3'); await spot(); q = await press(); ok('moving within the site picks up the new post', /TWEET 3/.test(q || '') && !/TWEET 1/.test(q || ''), q);
   await tab.front(); await tab.ev(`document.body.innerHTML=${JSON.stringify(tweet('/status/3'))};1`); s = await spot(); ok('the button comes back when the site redraws the post', s && !s.corner && s.n === 1, s);
-  s = await visit('https://x.com/bob/status/500'); ok('a reply gets the button, not the post above it', s?.prev === 'TWEET 500 & more', s);
+  s = await visit('https://x.com/bob/status/500'); ok('a reply gets the button, not the post above it', s?.grok === 'grok500', s);
+  s = await visit('https://x.com/bob/status/800'); ok('X: under the text when the header has no buttons', s?.prev === 'TWEET 800 & more' && !s.corner, s);
   await visit('https://x.com/bob/status/600'); q = await press(); ok('a quoted post is labeled as a quote', /Text:\nTWEET 600 & more\n\nQuoted post \(@quoted\):\nQUOTED words/.test(q || ''), q);
   await tab.front(); await tab.go('https://x.com/bob/status/700'); await sleep(2000); ok('a picture with no words gets no button', !(await tab.ev(SPOT)));
+  }
+  if (process.env.PART === 'sites') {
+  let s, q;
   s = await visit('https://news.substack.com/p/the-post-title'); ok("article: under its headline, not the site's name", s?.prev === 'title' && !s.corner, s);
   q = await press(); ok('a long article is sent as an excerpt, without page junk', /Excerpt[\s\S]*The post title\n\nPara 0 /.test(q || '') && !/NAVJUNK/.test(q), q);
-  s = await visit('https://www.reddit.com/r/x/comments/1abc/title/'); ok('Reddit: under the text', s?.parent === 'body' && !s.corner, s);
+  s = await visit('https://www.reddit.com/r/x/comments/1abc/title/'); ok('Reddit: in the button bar, right after Share', s?.beside && s.n === 1 && !s.corner, s); ok('Reddit: level with the rest of the bar, and Share stays put', s?.level, s);
   q = await press(); ok('Reddit: title, text and author', /Author: u\/ann\nText:\nCMV: a title\n\nReddit words\.$/.test(q || ''), q);
+  await visit('https://www.reddit.com/r/x/comments/1abc/late/'); s = await spot((x) => x.beside); ok('Reddit: waits for a bar that loads late', s?.beside && s.n === 1, s);
+  await visit('https://www.reddit.com/r/x/comments/1abc/empty/'); s = await spot((x) => x.bar); ok('Reddit: still in the bar if Share is missing from its slot', s?.bar && s.n === 1, s);
+  await visit('https://www.reddit.com/r/x/comments/1abc/nobar/'); s = await spot((x) => x.parent === 'body'); ok('Reddit: under the text when there is no Share', s?.parent === 'body' && !s.corner, s);
   seen.length = 0; s = await visit('https://bsky.app/profile/a.example/post/3abc'); ok('Bluesky: waits for the post, then sits under it', s?.prev === 'own' && !s.corner, s);
   ok('Bluesky: its API is not asked before a click', !seen.some((u) => u.startsWith('public.api')), seen);
   q = await press(); ok('Bluesky: text comes from its API', /Author: @a\.example\nText:\nBLUESKY from the API$/.test(q || ''), q);
