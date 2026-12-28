@@ -28,12 +28,25 @@
   const external = (root, own) => [...new Set([...root.querySelectorAll('a[href]')].map((a) => (/^https?:\/\/\S+\.\S+…?$/.test(a.textContent.trim()) && !a.textContent.includes('…') ? a.textContent.trim() : a.href)).filter((h) => { try { const u = new URL(h); return u.protocol === 'https:' && !own.test(u.hostname); } catch { return false; } }))].slice(0, 2);
   const pics = (root, want) => [...new Set([...root.querySelectorAll('img[src]')].filter((i) => want(i)).map((i) => i.src))].filter((s) => s.startsWith('https://')).slice(0, 4);
 
+  const linksTo = (root, path) => [...root.querySelectorAll('a[href] time')].some((t) => new RegExp(`${path}(?:$|[/?#])`).test(t.closest('a').getAttribute('href')));
+  const xPost = (w) => [...document.querySelectorAll('article')].find((a) => linksTo(a, `/status/${w.id}`) && !a.parentElement.closest('article'));
+  const xQuote = (main) => [...main.querySelectorAll('div[role="link"]')].find((d) => d.querySelector('[data-testid="User-Name"]'));
+  const threadsPost = (w) => [...document.querySelectorAll('div[data-pressable-container="true"]')].find((c) => linksTo(c, `/post/${w.id}`));
+  const threadsText = (root, skip) => [...root.querySelectorAll('span[dir="auto"]')].filter((s) => !skip(s) && !s.closest('a[role="link"], [role="button"], time') && !s.parentElement.closest('span[dir="auto"]')).filter((s) => { const t = clean(s.innerText); return t && !/^(\d+[hdwmy]|translate|\d+\/\d+\/\d+|·|[\d.,]+[KM]?)$/i.test(t); });
+  // The post a Bluesky page is about links to its own likes; replies link to themselves instead.
+  const blueskyPost = (w) => {
+    const items = [...document.querySelectorAll('[data-testid^="postThreadItem-by-"]')], has = (el, re) => [...el.querySelectorAll('a[href]')].some((a) => re.test(a.getAttribute('href')));
+    return items.find((i) => has(i, new RegExp(`/post/${w.id}/`))) || items.find((i) => i.dataset.testid === 'postThreadItem-by-' + w.author && !has(i, new RegExp(`/profile/${w.author.replace(/[.]/g, '\\.')}/post/\\w+$`)));
+  };
+  const redditPost = (w) => [...document.querySelectorAll('shreddit-post')].find((p) => (p.id || p.getAttribute('post-id') || '').replace(/^t3_/, '') === w.id);
+  const oldReddit = (w) => document.querySelector(`#siteTable .thing.link[data-fullname="t3_${w.id}"]`);
+
   const readers = {
     X(w) {
-      const main = [...document.querySelectorAll('article')].find((a) => [...a.querySelectorAll('a[href] time')].some((t) => new RegExp(`/status/${w.id}(?:$|[/?#])`).test(t.closest('a').getAttribute('href'))) && !a.parentElement.closest('article'));
+      const main = xPost(w);
       if (!main) return null;
       const texts = [...main.querySelectorAll('[data-testid="tweetText"]')];
-      const quoteBox = [...main.querySelectorAll('div[role="link"]')].find((d) => d.querySelector('[data-testid="User-Name"]'));
+      const quoteBox = xQuote(main);
       const own = texts.find((t) => !quoteBox?.contains(t)), q = quoteBox?.querySelector('[data-testid="tweetText"]');
       const photo = (i) => /\/\/pbs\.twimg\.com\/media\//.test(i.src);
       const images = pics(main, photo).map((s) => s.replace(/name=\w+/, 'name=medium'));
@@ -41,18 +54,18 @@
       return { text: clean(own?.innerText), author: name?.innerText.match(/@\w+/)?.[0] || '', time: main.querySelector('time')?.dateTime || '', quoted: q ? [{ author: quoteBox.querySelector('[data-testid="User-Name"]').innerText.match(/@\w+/)?.[0] || '', text: clean(q.innerText) }] : [], images, links: external(main, /(^|\.)(x|twitter|twimg)\.com$/) };
     },
     Threads(w) {
-      const main = [...document.querySelectorAll('div[data-pressable-container="true"]')].find((c) => [...c.querySelectorAll('a[href] time')].some((t) => new RegExp(`/post/${w.id}(?:$|[/?#])`).test(t.closest('a').getAttribute('href'))));
+      const main = threadsPost(w);
       if (!main) return null;
       const quote = main.querySelector('div[data-pressable-container="true"]');
       const inQuote = (n) => quote?.contains(n);
-      const lines = (root, skip) => [...root.querySelectorAll('span[dir="auto"]')].filter((s) => !skip(s) && !s.closest('a[role="link"], [role="button"], time') && !s.parentElement.closest('span[dir="auto"]')).map((s) => clean(s.innerText)).filter((t) => t && !/^(\d+[hdwmy]|translate|\d+\/\d+\/\d+|·|[\d.,]+[KM]?)$/i.test(t));
+      const lines = (root, skip) => threadsText(root, skip).map((s) => clean(s.innerText));
       return { text: lines(main, inQuote).join('\n\n'), time: main.querySelector('time')?.dateTime || '', quoted: quote ? [{ text: lines(quote, () => false).join('\n\n') }] : [], images: pics(main, (i) => !inQuote(i) && i.naturalWidth > 200), links: external(main, /(^|\.)(threads|instagram|fbcdn|cdninstagram)\.(com|net)$/) };
     },
-    Bluesky: () => ({ remote: true }), // the engine reads it from Bluesky's public API
+    Bluesky: () => ({ remote: true }), // the worker reads it from Bluesky's public API
     Reddit(w) {
-      const sp = [...document.querySelectorAll('shreddit-post')].find((p) => (p.id || p.getAttribute('post-id') || '').replace(/^t3_/, '') === w.id);
+      const sp = redditPost(w);
       if (sp) return { title: clean(sp.getAttribute('post-title')), text: clean(sp.querySelector('[slot="text-body"]')?.innerText) || clean(sp.getAttribute('post-title')), author: sp.getAttribute('author') ? 'u/' + sp.getAttribute('author') : '', time: sp.getAttribute('created-timestamp') || '', images: pics(sp, (i) => /(i|preview)\.redd\.it/.test(i.src)), links: /^https:/.test(sp.getAttribute('content-href') || '') && !/redd(\.it|it\.com)/.test(sp.getAttribute('content-href')) ? [sp.getAttribute('content-href')] : external(sp.querySelector('[slot="text-body"]') || document.createElement('i'), /redd(\.it|it\.com)$/) };
-      const t = document.querySelector(`#siteTable .thing.link[data-fullname="t3_${w.id}"]`);
+      const t = oldReddit(w);
       if (!t) return null;
       const title = clean(t.querySelector('a.title')?.innerText);
       return { title, text: clean(t.querySelector('.usertext-body')?.innerText) || title, author: 'u/' + (t.dataset.author || ''), time: t.querySelector('time')?.dateTime || '', images: [], links: /^https:/.test(t.dataset.url || '') && !/redd(\.it|it\.com)/.test(t.dataset.url) ? [t.dataset.url] : [] };
@@ -78,7 +91,23 @@
     if (!p) return null;
     const full = { quoted: [], images: [], links: [], author: w.author || '', ...p, site: w.site, url: w.url, key: w.key };
     if (!full.author) full.author = w.author || '';
-    return p.remote || full.text || full.images.length || full.quoted.length ? full : null;
+    return p.remote || full.text || full.quoted.some((q) => q.text) ? full : null; // ChatGPT's link carries text, so a picture alone isn't enough
   }
-  globalThis.PrismPage = { identify, capture };
+
+  // Where the button goes: under a post's text, or under an article's headline. Null means use the corner.
+  const at = (el, how) => (el ? { el, how } : null);
+  const anchors = {
+    X(w) { const main = xPost(w), quote = main && xQuote(main); return at(main && [...main.querySelectorAll('[data-testid="tweetText"]')].find((t) => !quote?.contains(t)), 'after'); },
+    Threads(w) { const main = threadsPost(w), quote = main?.querySelector('div[data-pressable-container="true"]'); return at(main && threadsText(main, (n) => quote?.contains(n)).pop()?.parentElement, 'after'); },
+    Bluesky(w) { const main = blueskyPost(w); return at(main && [...main.querySelectorAll('[data-word-wrap]')].find((t) => { const q = t.closest('[role="link"]'); return !q || !main.contains(q) || q === main; }), 'after'); },
+    Reddit(w) { const sp = redditPost(w); if (sp) return at(sp.querySelector('[slot="text-body"]'), 'append') || at(sp, 'after'); const t = oldReddit(w); return at(t?.querySelector('.usertext-body') || t?.querySelector('.entry .tagline'), 'after'); },
+    article() {
+      const plain = (s) => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), title = plain(meta('og:title'));
+      const heads = [...document.querySelectorAll('h1')].filter((h) => h.getBoundingClientRect().width > 200 && clean(h.innerText));
+      // some sites put their own name in an h1, so the title has to match; a page with one h1 may word its shared title differently
+      return at(heads.find((h) => { const t = plain(h.innerText); return title && t && (title.startsWith(t) || t.startsWith(title)); }) || (heads.length === 1 ? heads[0] : null), 'after');
+    },
+  };
+  const anchor = (w) => (w.article ? anchors.article : anchors[w.site])(w);
+  globalThis.PrismPage = { identify, capture, anchor };
 })();

@@ -11,4 +11,4 @@
 - Visible UI changes: rebuild the screenshots (`scripts/screenshots.mjs`).
 - A release: bump `version` in `scripts/build.mjs`. The store refuses a version it has already seen.
 
-Before a submission, run `npm test` and both e2e suites (see README, Tests), then `npm run package`.
+Before a submission, run `npm test` and `npm run e2e` (see README, Tests), then `npm run package`.

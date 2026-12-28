@@ -1,0 +1,12 @@
+:root{--bg:#fff;--fg:#1c1b22;--soft:#64626f;--line:#e5e3ee;--accent:#4b3fae;--hover:#5a4dd0;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1a20;--fg:#ecebf2;--soft:#a6a4b2;--line:#34323e}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;width:300px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+main{padding:16px}p{margin:0}
+#who{font-weight:600}#excerpt{color:var(--soft);margin:2px 0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font:600 14px system-ui,sans-serif;border:1px solid var(--accent);border-radius:8px;padding:9px 12px;background:var(--accent);color:#fff;cursor:pointer}
+button:hover{background:var(--hover)}button.plain{margin-top:8px;background:none;border-color:var(--line);color:var(--fg)}
+button:disabled{opacity:.7}button:focus-visible,input:focus-visible{outline:3px solid #9d92ff;outline-offset:2px}
+.prism-logo{display:block}.fine{font-size:12px;color:var(--soft);margin-top:10px}
+#error:not(:empty){color:#d33;margin-top:10px}
+label{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;cursor:pointer}input{margin:0;accent-color:var(--accent)}

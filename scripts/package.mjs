@@ -1,19 +1,19 @@
-// npm run package  ->  dist/prism-<version>.zip, the keyless copy for the Chrome Web Store.
-// Refuses if the built copy has a key inside, a feedback form, or anything that looks like an OpenRouter key.
-import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
+// npm run package  ->  dist/prism-<version>.zip for the Chrome Web Store.
+// Refuses if the skill link ChatGPT will be given doesn't serve the pinned version.
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 const root = path.join(import.meta.dirname, '..'), out = root + '/dist/prism';
-execFileSync(process.execPath, [root + '/scripts/build.mjs'], { stdio: 'inherit' }); // no --key-file, no --feedback-file
+execFileSync(process.execPath, [root + '/scripts/build.mjs'], { stdio: 'inherit' });
 
-const config = await import(pathToFileURL(out + '/src/config.js').href + '?' + Date.now());
-if (config.KEY !== null) throw new Error('dist/prism/src/config.js has a KEY: this build must not be uploaded');
-if (config.FEEDBACK !== null) throw new Error('dist/prism/src/config.js has a feedback form: the store copy sends no feedback');
-const files = fs.readdirSync(out, { recursive: true }).filter((f) => fs.statSync(path.join(out, f)).isFile());
-const leak = files.find((f) => /sk-or-v1-[\w-]{20,}/.test(fs.readFileSync(path.join(out, f), 'latin1')));
-if (leak) throw new Error(`dist/prism/${leak} contains something that looks like an OpenRouter key`);
+const { SKILL } = await import(pathToFileURL(out + '/src/config.js').href);
+const res = await fetch(SKILL, { signal: AbortSignal.timeout(20000) });
+if (!res.ok) throw new Error(`${SKILL} answered ${res.status}`);
+const sha = crypto.createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex');
+if (sha !== JSON.parse(fs.readFileSync(root + '/skill/skill.lock.json', 'utf8')).sha256) throw new Error('the skill at that link is not the pinned version');
+
 const manifest = JSON.parse(fs.readFileSync(out + '/manifest.json', 'utf8'));
-if (!manifest.permissions.includes('identity')) throw new Error('manifest lacks "identity": readers could not connect OpenRouter');
-
+if (manifest.description.length > 132) throw new Error(`the store allows 132 characters of description, not ${manifest.description.length}`);
+const files = fs.readdirSync(out, { recursive: true }).filter((f) => fs.statSync(path.join(out, f)).isFile());
 const zip = `${root}/dist/prism-${manifest.version}.zip`;
 fs.rmSync(zip, { force: true });
 execFileSync('zip', ['-r', '-X', '-q', zip, '.', '-x', '.*', '*/.*'], { cwd: out }); // manifest.json at the top of the zip, no dotfiles
-console.log(`Packed ${path.relative(root, zip)} (${files.length} files, ${(fs.statSync(zip).size / 1024).toFixed(0)} KB, no key). Upload it at https://chrome.google.com/webstore/devconsole`);
+console.log(`Packed ${path.relative(root, zip)} (${files.length} files, ${(fs.statSync(zip).size / 1024).toFixed(0)} KB). Upload it at https://chrome.google.com/webstore/devconsole`);

@@ -1,108 +1,38 @@
 # Permission justifications
 
-These are for the manifest that `scripts/build.mjs` makes for the keyless store build (`npm run package`):
+These are for the manifest that `scripts/build.mjs` makes (`npm run package`):
 
 ```
-permissions:      sidePanel, storage, offscreen, identity
-host_permissions: https://*/*
+permissions:      storage
+host_permissions: none
 content_scripts:  the sites in src/sites.js (MATCHES)
 ```
 
-There's no `tabs` permission. The panel's tab calls (`tabs.query`, `onActivated`, `onUpdated`, `sendMessage`,
-`create`, `onRemoved`) don't need it, and `https://*/*` already lets Prism read the URL of the https tabs it
-works on, the only thing `tabs` would add. Both e2e suites pass without it, including moving between posts in
-the same tab. Don't add it back for `tab.url`.
+Text to paste into the dashboard's Privacy practices tab is quoted. Notes for us follow it.
 
-Each section below starts with text to paste into the matching box on the dashboard's Privacy practices tab.
-Notes for us follow it.
+Not needed, so don't add them back:
 
-Expect an in-depth review. Google says extensions with broad host permissions such as `https://*/*` take
-longer, so plan for days to a few weeks rather than hours.
+- `tabs`: opening a tab, asking for the active tab's id and messaging our own content script all work without it.
+- A host permission for Bluesky: its public API allows requests from any origin.
+- `sidePanel`, `offscreen`, `identity` and `https://*/*`: these were for the OpenRouter version (up to 0.2).
 
 ---
 
-## sidePanel
-
-> Prism shows its note and sourced reply in Chrome's side panel, next to the post being read. Clicking the
-> toolbar icon or the pill Prism adds to the page opens the panel.
-
-Used for `chrome.sidePanel.open` (`src/worker.js`, after the reader clicks the pill),
-`chrome.sidePanel.setPanelBehavior` (the toolbar icon opens the panel) and `side_panel.default_path`.
-
 ## storage
 
-> Saves the reader's settings (daily spending limit, theme, text size), today's running cost so the daily
-> limit can be enforced, and the reader's OpenRouter key. Everything is kept in chrome.storage.local, on this
-> device only.
+> Saves one setting on this device: whether to show Prism's button on posts.
 
-Keys stored: `key`, `limit`, `spend` (`{day, usd}`) and `prefs`. Nothing else. Posts and answers stay only
-in memory until the tab closes.
-
-## offscreen
-
-> A reply takes 30 to 90 seconds of research: several model requests and page reads. A Manifest V3 service
-> worker can be stopped partway through that, so the research runs in an offscreen document (reason
-> WORKERS), which stays alive until the reply is finished. It has no UI.
-
-`chrome.offscreen.createDocument({ reasons: ['WORKERS'], ... })` in `src/worker.js`. The engine lives in
-`src/offscreen/offscreen.js`.
-
-## identity
-
-> Lets the reader connect their own OpenRouter account. "Connect OpenRouter" opens OpenRouter's approval page
-> with chrome.identity.launchWebAuthFlow (OAuth with PKCE). OpenRouter returns a key that belongs to the
-> reader, with a spending limit they set. We don't use Google sign-in and don't read the Chrome profile.
-
-Only `chrome.identity.launchWebAuthFlow` and `getRedirectURL` are used (`src/connect.js`). There's no
-install warning for it. Builds with a key inside leave it out.
-
-## Host permission: https://*/*
-
-> Prism writes replies that cite their sources, and it only links pages it has actually opened. To open them
-> it fetches the cited pages from the reader's browser, without cookies (credentials: 'omit', no referrer),
-> and reads only their text. Those pages are whatever sites the research finds (newspapers, government
-> statistics, studies, court records), so there is no fixed list. The same permission lets it read an
-> article the post links to, call OpenRouter (openrouter.ai) for the AI models, and read public Bluesky
-> posts from public.api.bsky.app. Prism opens only public https pages: no http, IP addresses, local or
-> intranet hosts, or reddit.com. Page text is only read, never run, and never stored after the tab closes.
-
-Where it's used:
-
-| Request | From | Code |
-|---|---|---|
-| Cited pages and articles the post links to (any public https site) | offscreen document | `src/engine/web.js` `openPage`: `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, rejects non-public hosts through `publicUrl` |
-| OpenRouter API: models, web search, key check, OAuth key exchange | offscreen, panel | `src/engine/api.js`, `src/connect.js` |
-| Bluesky public API | offscreen | `src/engine/bluesky.js` |
-| Google Forms (only in builds made with `--feedback-file`, so never in the store copy) | panel | `src/feedback.js` |
-
-### Could it be narrowed?
-
-Not to a fixed list. Sources aren't known ahead of time, and checking that every link was opened is the
-core of the product. Here are the options:
-
-1. **Make it optional (`optional_host_permissions`) and ask at "Connect OpenRouter".** The install warning
-   would list only the sites in `src/sites.js`, and Chrome would ask for "all sites" during setup, inside the
-   click (`chrome.permissions.request` needs a user gesture). The reader still grants the same thing, and
-   review probably still treats it as broad, but it's clearer to readers. It needs code to handle a refusal,
-   such as running without opening pages or explaining why it's needed.
-2. **Have OpenRouter open the pages.** OpenRouter's web tools can return page text, so the extension would
-   only need `https://openrouter.ai/*`, `https://public.api.bsky.app/*` and the content-script sites. That
-   loses "from the reader's browser": pages come from a server, so paywalls, geo-blocks and bot blocks
-   behave differently. It costs more per reply, and the quote check would rely on text that OpenRouter
-   returns. That's a product change, not a packaging change.
-3. **Keep `https://*/*` (what's submitted now)** and explain it as above. This is what the README promises
-   ("Prism needs permission for all https sites because it opens the pages it cites from their browser
-   (without cookies)").
-
-Recommendation: submit with option 3. If review pushes back, or after launch, consider option 1.
+Key stored: `button`. An update from 0.2 or earlier also deletes the old `key`, `limit`, `spend` and `prefs`.
 
 ## Content scripts (matches from src/sites.js)
 
-> Prism's content script runs only on X/Twitter, Threads, Bluesky, Reddit, Substack and a fixed list of
-> major news sites (src/sites.js). It does nothing until the reader has stayed on a single post or article
-> for 4 seconds. It then reads that one post (found by its own id), its text, images and any quoted post,
-> and shows a small pill if Prism has context to add. Feeds, inboxes, profiles and all other sites are never
-> read.
+> Prism's content script runs only on X/Twitter, Threads, Bluesky, Reddit, Substack and a fixed list of major news
+> sites. When the reader opens a single post or article, it finds that post and adds a "Get context" button to
+> it. When the reader clicks the button, it reads that post's text, author, address, quoted post, and link and image addresses,
+> and opens ChatGPT in a new tab with them. Nothing is sent before the click. Feeds, inboxes and profiles get no
+> button.
+
+The post is also read on the device before the click, to check that there's something to send.
 
 Matches (both `https://domain/*` and `https://*.domain/*`):
 
