@@ -4,59 +4,45 @@ title: Prism privacy policy
 
 # Prism privacy policy
 
-*Last updated: December 15, 2026*
+*Last updated: December 28, 2026*
 
-Prism is a Chrome extension that, when you stay on a one-sided post or article, shows the context it leaves
-out: a short note and a reply with sources. This policy covers the copy of Prism in the Chrome Web Store.
+Prism is a Chrome extension that puts a "Get context" button on the post or article you've opened. Clicking it opens
+ChatGPT with that post, to ask for the context it leaves out. This policy covers the copy of Prism in the Chrome Web
+Store.
 
-**In short:** Prism has no server and no analytics, and its developer receives nothing from you. What you
-stay on, on the sites Prism covers, goes to OpenRouter and the AI companies behind it, billed to your own
-OpenRouter account. Your OpenRouter key stays in your browser and goes only to OpenRouter.
+**In short:** Prism has no server, no analytics and no accounts, and its developer receives nothing from you.
+Nothing is sent anywhere until you click. When you do, the post goes to ChatGPT.
 
 ## What Prism reads
 
-Prism reads pages only on X/Twitter, Threads, Bluesky, Reddit, Substack and a fixed list of news sites
-([src/sites.js](https://github.com/ricefield/prism-extension/blob/main/src/sites.js)). On those sites it
-reads only a single post or article, and only after you've stayed on it for about 4 seconds. It reads the
-post's text, author, address and images, any post it quotes, and an article it links to. Prism never reads
-feeds, inboxes, profiles, or any other site.
+Prism runs only on X/Twitter, Threads, Bluesky, Reddit, Substack and a fixed list of news sites
+([src/sites.js](https://github.com/ricefield/prism-extension/blob/main/src/sites.js)). On those sites it checks whether
+the page is a single post or article. If it is, Prism reads that post on your device, to place the button. It
+doesn't read feeds, inboxes or profiles, and never runs on any other site.
 
-Until you connect an OpenRouter account, Prism sends nothing.
+## Where it goes, and when
 
-## Where it goes
+Only when you click "Get context":
 
-- **OpenRouter and its model providers.** To decide whether a post needs context, and to write the note and
-  reply, Prism sends the post's text, address and images (or their addresses), plus any article it links
-  to, to [OpenRouter](https://openrouter.ai). OpenRouter passes them to the AI companies whose models Prism
-  uses. When Prism writes a reply, its web searches and the text of the pages it reads go there too.
-  OpenRouter's handling is governed by [its privacy policy](https://openrouter.ai/privacy) and your
-  OpenRouter account settings, including which providers you allow and whether they may keep data.
-- **The pages Prism cites.** Prism opens the pages it cites, and any article a post links to, from your
-  browser, without your cookies and without a referrer. Those sites see an ordinary request from your IP
-  address, as if you'd opened the link yourself while logged out. For Bluesky posts, Prism reads the post
-  from Bluesky's public API (public.api.bsky.app).
-- **Nowhere else.** The store copy of Prism has no feedback form, analytics, crash reporting or developer
-  server. (Copies that people build themselves with a feedback form send your rating, comment, the post's
-  link and the answer to that builder's Google Form, but only when you press Send. The store copy has no
-  such form.)
+- **ChatGPT.** Prism opens chatgpt.com in a new tab. The address of that tab contains the post's address, author and
+  text (or the start of it, if it's long), any post it quotes, and the addresses of its links and images. ChatGPT may
+  send the prompt right away or wait for you to press Enter. Either way, the post reaches OpenAI when the tab opens.
+  If you're signed in to ChatGPT, it can be tied to your account. [OpenAI's privacy policy](https://openai.com/policies/privacy-policy/)
+  covers what happens there.
+- **Your browser history.** Because the post's text is in that tab's address, Chrome saves it in your history, and syncs it
+  if you sync history. You can delete it there.
+- **Bluesky**, for Bluesky posts only. Prism reads the post from Bluesky's public API (public.api.bsky.app), without
+  your cookies, when you click "Get context" or "Copy prompt".
 
-## Your OpenRouter key
-
-When you click "Connect OpenRouter", OpenRouter's own page asks you to approve a key for Prism and lets you
-set a spending limit. You can also paste a key. Prism keeps the key in Chrome's extension storage on this
-device and sends it only to OpenRouter, to pay for requests and, when you paste one, to check that it works.
-"Disconnect" in Prism's gear menu deletes it from your browser. To revoke the key for good, delete it in
-OpenRouter's key settings.
+"Copy prompt" puts the same text on your clipboard and sends it nowhere else.
 
 ## What Prism keeps
 
-In Chrome's extension storage on this device, and nowhere else:
+One setting, in Chrome's extension storage on this device: whether to show the button on posts. Prism doesn't keep
+posts. Uninstalling Prism deletes the setting.
 
-- your OpenRouter key, if you connected one
-- your settings (daily spending limit, theme, text size, font, spacing)
-- today's running cost, so the daily limit can be enforced
-
-Posts and answers are kept in memory only until you close the tab. Uninstalling Prism deletes all of it.
+Versions before 0.3 also kept an OpenRouter key, a spending limit, the day's cost and text settings. Updating
+deletes them from your browser. To revoke the key for good, delete it in OpenRouter's key settings.
 
 ## What Prism doesn't do
 
