@@ -8,6 +8,7 @@ test('a short post arrives whole, with its address, author and the skill', () =>
   const q = sent({ links: ['https://a.example.com/x?a=1&b=2'], images: ['https://pbs.twimg.com/media/a.jpg'] });
   for (const s of [SKILL, 'Post: https://x.com/i/status/1', 'Author: @bob', 'Text:\nPure greed.', 'https://a.example.com/x?a=1&b=2', 'https://pbs.twimg.com/media/a.jpg']) assert.ok(q.includes(s), s);
 });
+test('the prompt says what the skill is for, and leaves how to write to the skill', () => assert.equal(sent({}).split('\n\n')[0], `Use the Prism skill to show me what this post leaves out and the bigger picture behind it. If you don't have the skill, read and follow\n${SKILL}`));
 test('text that looks like part of an address stays text', () => { const t = 'a&q=evil#x?y=1 100% + "q" 🇺🇸 \u2019'; assert.ok(sent({ text: t }).includes(t)); });
 test('a long article is cut to fit and says so', () => {
   const q = sent({ title: 'The title', text: 'A sentence of the article goes here. '.repeat(900) });
